@@ -128,6 +128,7 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 .exam::before{content:"テストに出る！";display:block;font-weight:900;color:var(--gold);font-size:13px}
 .qtype{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 8px;background:light-dark(#fbf1dc,#3a301c);color:var(--gold);margin-bottom:6px}
 .q{white-space:pre-line}
+.qsticky{position:sticky;top:64px;z-index:4;background:var(--bg);padding:6px 0 1px}
 .fig2{margin:12px 0 4px;background:var(--bg);border-radius:12px;padding:10px}.fig2 figcaption{font-weight:900;font-size:15px}.kei{display:block;width:100%;min-width:520px;height:auto}.kei text{cursor:pointer}
 .sumimg{cursor:zoom-in;display:block;width:100%;height:auto;border-radius:12px;margin:4px 0 12px;border:1px solid var(--line)}
 /* 赤シートボタン */
@@ -266,33 +267,39 @@ let qz=null;
 const ansOf=q=>q.a!=null?q.c[q.a]:q.c[0];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const QM=[["all","ぜんぶ"],["b","基本の一問一答"],["n","入試形式"]];
+/* 全問を1ページに並べる。タップするとその場で○×と解説が出る */
 function startQuiz(u,list,mode){
   mode=mode||(qz&&qz.u===u.id&&qz.mode)||"all";
   const src=list||u.quiz.map((q,i)=>i).filter(i=>mode==="all"||(mode==="n")===(u.quiz[i].t==="n"));
-  qz={u:u.id,mode,full:!list,order:list?shuffle(src):shuffle(src),i:0,ok:0,wrong:[],ans:null,ch:null};
+  const ch={};src.forEach(i=>{const q=u.quiz[i];ch[i]=q.fixed?q.c.slice():shuffle(q.c)});
+  qz={u:u.id,mode,full:!list,order:src,ch,ans:{}};
+}
+function qItem(u,i,n){
+  const q=u.quiz[i],A=ansOf(q),my=qz.ans[i],done=my!=null;
+  return `<section class="card" id="q${i}"><div class="qhead"><span>第${n}問</span>${done?`<span>${my===A?"⭕":"✖"}</span>`:""}</div>
+   ${q.t==="n"?`<span class="qtype">入試形式</span>`:""}<p class="q">${esc(q.q)}</p>
+   <div class="choices">${qz.ch[i].map((c,k)=>{let cl="";if(done){if(c===A)cl="ok";else if(c===my)cl="ng"}return `<button class="${cl}" data-ans="${i}:${k}" ${done?"disabled":""}><b>${"アイウエ"[k]}</b>${esc(c)}</button>`}).join("")}</div>
+   ${done?`<div class="fb ${my===A?"ok":"ng"}"><strong>${my===A?"⭕ 正解！":"✖ ざんねん。正解は「"+esc(A)+"」"}</strong><br>${esc(q.e||"")}${TERMS[A]?` <span class="gl" data-k="${esc(A)}" tabindex="0">くわしく</span>`:""}</div>`:""}
+  </section>`;
+}
+function qStat(u){
+  const n=qz.order.length, done=qz.order.filter(i=>qz.ans[i]!=null), ok=done.filter(i=>qz.ans[i]===ansOf(u.quiz[i])).length;
+  return {n,done:done.length,ok,wrong:done.filter(i=>qz.ans[i]!==ansOf(u.quiz[i]))};
+}
+function qHead(u){const s=qStat(u),best=store.get("best:"+u.id,null);
+  return `<div class="qhead"><span>答えた数 ${s.done} / ${s.n}問</span><span>正解 ${s.ok}${best!=null?`　ベスト ${best}%`:""}</span></div><div class="bar"><i style="width:${s.done/s.n*100}%"></i></div>`}
+function qResult(u){
+  const s=qStat(u); if(s.done<s.n)return `<p class="howto" style="text-align:center">全部答えると、ここに結果が出ます。</p>`;
+  const pct=Math.round(s.ok/s.n*100), best=store.get("best:"+u.id,null);
+  if(qz.full&&qz.mode==="all"&&(best==null||pct>best))store.set("best:"+u.id,pct);
+  const msg=pct==100?"全問正解！すばらしい！":pct>=80?"よくできました！あと少しで満点！":pct>=50?"いい調子！まちがえた所を見直そう。":"大丈夫。説明文を読んでからもう一度やってみよう。";
+  return `<section class="card" style="text-align:center"><div class="score">${s.ok} / ${s.n}</div><p>${msg}</p>
+   <div class="row" style="justify-content:center">${s.wrong.length?`<button class="btn fill" data-act="retryWrong">まちがえた${s.wrong.length}問をやり直す</button>`:""}<button class="btn" data-act="restart">はじめから</button><button class="btn ghost" data-m="flow">説明を読む</button></div></section>`;
 }
 function quiz(u){
   if(!qz||qz.u!==u.id)startQuiz(u);
-  const best=store.get("best:"+u.id,null);
-  if(qz.i>=qz.order.length){
-    const n=qz.order.length, pct=Math.round(qz.ok/n*100);
-    if(qz.full&&qz.mode==="all"&&(best==null||pct>best))store.set("best:"+u.id,pct);
-    const msg=pct==100?"全問正解！すばらしい！":pct>=80?"よくできました！あと少しで満点！":pct>=50?"いい調子！まちがえた所を見直そう。":"大丈夫。説明文を読んでからもう一度やってみよう。";
-    return head(u)+`<section class="card" style="text-align:center"><div class="score">${qz.ok} / ${n}</div><p>${msg}</p>
-     <div class="row" style="justify-content:center">${qz.wrong.length?`<button class="btn fill" data-act="retryWrong">まちがえた${qz.wrong.length}問をやり直す</button>`:""}<button class="btn" data-act="restart">はじめから</button><button class="btn ghost" data-m="flow">説明を読む</button></div></section>`;
-  }
-  const q=u.quiz[qz.order[qz.i]];
-  if(!qz.ch)qz.ch=q.fixed?q.c.slice():shuffle(q.c);
-  const A=ansOf(q);
-  const done=qz.ans!=null;
-  const modeRow=qz.i===0&&qz.ans==null?`<div class="maptabs">${QM.map(([k,n])=>`<button class="btn ${qz.mode===k?"fill":"ghost"}" data-qm="${k}">${n}</button>`).join("")}</div>`:"";
-  return head(u)+modeRow+`<section class="card"><div class="qhead"><span>第${qz.i+1}問 / ${qz.order.length}問</span><span>正解 ${qz.ok}${best!=null?`　ベスト ${best}%`:""}</span></div>
-   <div class="bar"><i style="width:${qz.i/qz.order.length*100}%"></i></div>
-   ${q.t==="n"?`<span class="qtype">入試形式</span>`:""}<p class="q">${esc(q.q)}</p>
-   <div class="choices">${qz.ch.map((c,i)=>{let cl="";if(done){if(c===A)cl="ok";else if(c===qz.ans)cl="ng"}return `<button class="${cl}" data-ans="${i}" ${done?"disabled":""}><b>${"アイウエ"[i]}</b>${esc(c)}</button>`}).join("")}</div>
-   ${done?`<div class="fb ${qz.ans===A?"ok":"ng"}"><strong>${qz.ans===A?"⭕ 正解！":"✖ ざんねん。正解は「"+esc(A)+"」"}</strong><br>${esc(q.e||"")}${TERMS[A]?` <span class="gl" data-k="${esc(A)}" tabindex="0">くわしく</span>`:""}</div>
-   <div class="row" style="justify-content:flex-end"><button class="btn fill" data-act="next">${qz.i+1<qz.order.length?"次の問題へ":"結果を見る"} →</button></div>`:""}
-  </section>`;
+  return head(u)+`<div class="maptabs">${QM.map(([k,n])=>`<button class="btn ${qz.mode===k&&qz.full?"fill":"ghost"}" data-qm="${k}">${n}</button>`).join("")}</div>
+   <div class="qsticky" id="qhead">${qHead(u)}</div>`+qz.order.map((i,n)=>qItem(u,i,n+1)).join("")+`<div id="qres">${qResult(u)}</div>`;
 }
 
 /* ----- 用語 ----- */
@@ -341,11 +348,11 @@ document.addEventListener("click",e=>{
   if(d.m){st.m=d.m;render(true);return}
   if(d.map!=null){st.map=+d.map;render();return}
   if(d.qm){startQuiz(u,null,d.qm);render();return}
-  if(d.ans!=null){if(qz.ans!=null)return;const c=qz.ch[+d.ans],q=u.quiz[qz.order[qz.i]];qz.ans=c;if(c===ansOf(q))qz.ok++;else qz.wrong.push(qz.order[qz.i]);render();return}
+  if(d.ans!=null){const [i,k]=d.ans.split(":").map(Number);if(qz.ans[i]!=null)return;qz.ans[i]=qz.ch[i][k];
+    const n=qz.order.indexOf(i)+1;document.getElementById("q"+i).outerHTML=qItem(u,i,n);$("#qhead").innerHTML=qHead(u);$("#qres").innerHTML=qResult(u);return}
   switch(d.act){
-    case "next":qz.i++;qz.ans=null;qz.ch=null;render();return;
-    case "restart":startQuiz(u,null,qz.mode);render();return;
-    case "retryWrong":startQuiz(u,qz.wrong,qz.mode);render();return;
+    case "restart":startQuiz(u,null,qz.mode);render(true);return;
+    case "retryWrong":startQuiz(u,qStat(u).wrong,qz.mode);render(true);return;
     case "close":closePop();return;
     case "zoom":$("#popBox").innerHTML=`<div style="overflow:auto;max-height:72vh;border-radius:10px"><img src="${el.src}" alt="" style="width:200%;max-width:none;display:block"></div><p class="howto">指で動かして見られます。</p><div class="row" style="justify-content:flex-end"><button class="btn fill" data-act="close">とじる</button></div>`;$("#pop").classList.add("on");return;
     case "copy":navigator.clipboard.writeText(u.illust.prompt).then(()=>toast("コピーしました")).catch(()=>{const r=document.createRange();r.selectNodeContents($("#pr"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("選択しました。長押しでコピーしてください")});return;
