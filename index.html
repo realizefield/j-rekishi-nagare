@@ -135,6 +135,7 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 .fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:10;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .fab button{border:0;border-radius:999px;padding:12px 18px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,.18);min-height:48px}
 .fab .main{background:var(--sheet);color:#fff;font-size:16px}
+.secmini{border-color:var(--gold);color:var(--gold);min-height:40px;padding:4px 14px;font-size:15px}
 .fab .mini{background:var(--gold);color:#fff;font-size:16px}
 .mtq{border-top:1px dashed var(--line);padding:12px 0 4px}.mtq .q{font-size:17px;margin:0 0 8px}.mtq .choices button{font-size:15.5px;min-height:46px;padding:8px 12px}
 .burst{position:fixed;z-index:40;pointer-events:none;font-size:22px;animation:burst .9s ease-out forwards}@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
@@ -1304,7 +1305,7 @@ UNITS.push({
      point:"御恩（土地）がもらえない → 奉公する意味がない → 「御恩と奉公」の関係がくずれ、幕府への信頼が失われていきました。",
      exam:"「元寇のあと、御家人が幕府に不満をもった理由」は記述の超定番。「防衛戦で新しい領地がなく、恩賞が不十分だったから」。"},
     {h:"⑤ 幕府の力がおとろえる", img:"img/kamakura2_05.webp", imgAlt:"悪党の登場と幕府の衰え",
-     p:["北条氏は一族で幕府の重要な地位を独占し、御家人たちの反感を強めました。",
+     p:["[[北条氏]]は一族で幕府の重要な地位を独占し、[[御家人]]たちの反感を強めました。",
         "近畿地方を中心に、幕府や荘園領主に従わず、年貢をうばったりする[[悪党]]とよばれる武士も現れ、幕府の力はおとろえていきました。"]},
     {h:"⑥ 鎌倉幕府の滅亡", img:"img/kamakura2_06.webp", imgAlt:"鎌倉幕府の滅亡",
      p:["このようすを見て、天皇中心の政治を取りもどそうとしたのが[[後醍醐天皇]]です。後醍醐天皇は幕府をたおす計画を立て、一度は失敗して隠岐に流されましたが、[[楠木正成]]ら各地の武士が天皇に味方して立ち上がりました。",
@@ -1654,26 +1655,50 @@ function illus(u){
 function flow(u){
   return head(u)+`<div class="catch">${esc(u.catch)}</div>`+illus(u)+
   `<p class="howto">赤い字が重要語句。右下の「赤シート」で隠し、タップで1つずつめくれます。図はタップすると大きく見られます。</p>`+
-  u.flow.map(s=>`<section class="card"><h3>${esc(s.h)}</h3>${s.img?`<img class="sumimg" data-act="zoom" src="${esc(s.img)}" alt="${esc(s.imgAlt||"")}の図" loading="lazy">`:""}${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.fig?`<figure class="fig2"><figcaption>${esc(s.fig.title)}</figcaption><div class="scroll">${s.fig.svg}</div><p class="howto">${esc(s.fig.note)}</p></figure>`:""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}</section>`).join("")+
+  u.flow.map((s,si)=>`<section class="card"><h3>${esc(s.h)}</h3>${s.img?`<img class="sumimg" data-act="zoom" src="${esc(s.img)}" alt="${esc(s.imgAlt||"")}の図" loading="lazy">`:""}${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.fig?`<figure class="fig2"><figcaption>${esc(s.fig.title)}</figcaption><div class="scroll">${s.fig.svg}</div><p class="howto">${esc(s.fig.note)}</p></figure>`:""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}${secQs(u,s).length>=2?`<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn secmini" data-act="mini" data-sec="${si}">${esc(s.h.charAt(0))} のミニテスト</button></div>`:""}</section>`).join("")+
   (u.tables||[]).map(t=>`<section class="card"><h3>${esc(t.title)}</h3>${t.img&&typeof IMG!=="undefined"&&IMG[t.img]?`<p class="howto" style="margin:0">画像をタップすると大きく見られます。</p><img class="sumimg" data-act="zoom" src="${IMG[t.img]}" alt="${esc(t.title)}のイラスト" loading="lazy">`:""}<div class="scroll"><table><thead><tr>${t.head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`).join("")+
   `<div class="row" style="justify-content:center;margin:20px 0 0"><button class="btn" style="border-color:var(--gold);color:var(--gold)" data-act="mini">ミニテスト（5問）</button></div>`+nextBtn("tl","年表で流れを確認する");
 }
 function talk(a){return a?`<div class="talk">${a.map(([w,t])=>`<div class="say ${w==="T"?"t":"s"}"><span class="who2">${w==="T"?"先生":"ソラ"}</span><p>${fmt(t)}</p></div>`).join("")}</div>`:""}
 /* ----- ミニテスト（単元の問題から5問をいっぺんに） ----- */
 let mt=null;
-function miniOpen(u){
-  const idx=shuffle(u.quiz.map((q,i)=>i)).slice(0,5);
-  mt={u:u.id,items:idx.map(i=>({i,ch:u.quiz[i].fixed?u.quiz[i].c.slice():shuffle(u.quiz[i].c),ans:null}))};
+/* 段（カード）の重要語句から、説明文→語句を選ぶ4択をつくる */
+const keysIn=o=>{const strs=[];(function w(x){if(typeof x==="string")strs.push(x);else if(x&&typeof x==="object")Object.values(x).forEach(w)})(o);
+  return [...new Set((strs.join("\n").match(/\[\[(.+?)\]\]/g)||[]).map(m=>{const x=m.slice(2,-2).split("=");return x[1]||strip(x[0])}))].filter(k=>TERMS[k])};
+function termQ(k,u,secKeys){
+  const t=TERMS[k], re=new RegExp([k,t.r].filter(Boolean).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
+  const def=t.d.replace(re,"〇〇");
+  const ok=x=>x!==k&&!x.includes(k)&&!k.includes(x);
+  let pool=shuffle((secKeys||[]).filter(x=>ok(x)&&TERMS[x].c===t.c));
+  const add=list=>{pool=pool.concat(shuffle(list.filter(x=>ok(x)&&!pool.includes(x))))};
+  if(pool.length<3)add(keysIn(u).filter(x=>TERMS[x].c===t.c));
+  if(pool.length<3)add((secKeys||[]));
+  if(pool.length<3)pool=pool.concat(shuffle(Object.keys(TERMS).filter(x=>ok(x)&&TERMS[x].c===t.c&&!pool.includes(x))));
+  if(pool.length<3)pool=pool.concat(shuffle(Object.keys(TERMS).filter(x=>ok(x)&&!pool.includes(x))));
+  const lead={人物:"この説明にあてはまる人物は？",出来事:"この説明にあてはまるできごとは？",場所:"この説明にあてはまる国・場所は？",文化財:"この説明にあてはまるものは？"}[t.c]||"この説明にあてはまる語句は？";
+  return {q:lead+"\n「"+def+"」",c:[k].concat(pool.slice(0,3)),e:k+"（"+t.r+"）"+(t.tip?"　"+t.tip:"")};
+}
+function secText(s){return strip([].concat(s.p,s.point||"",s.exam||"").join(" ").replace(/\[\[(.+?)\]\]|\(\((.+?)\)\)/g,(m,a,b)=>(a||b).split("=")[0]))}
+function secQs(u,s){
+  const ks=keysIn(s), qs=shuffle(ks).slice(0,5).map(k=>termQ(k,u,ks));
+  if(qs.length<5){const tx=secText(s);qs.push(...shuffle(u.quiz.filter(q=>!q.fixed&&tx.includes(ansOf(q))&&!ks.includes(ansOf(q)))).slice(0,5-qs.length))}
+  return shuffle(qs);
+}
+function miniOpen(u,sec){
+  let qs,title;
+  if(sec!=null){const s=u.flow[sec];title=s.h;qs=secQs(u,s)}
+  else{title="単元"+u.no+"　"+u.title;qs=shuffle(u.quiz).slice(0,5)}
+  mt={u:u.id,sec,title,items:qs.map(q=>({q,ch:q.fixed?q.c.slice():shuffle(q.c),ans:null}))};
   miniRender(u);$("#pop").classList.add("on");$("#popBox").scrollTop=0;
 }
 function miniRender(u){
-  const done=mt.items.filter(x=>x.ans!=null),ok=done.filter(x=>x.ans===ansOf(u.quiz[x.i])).length,n=mt.items.length;
-  $("#popBox").innerHTML=`<span class="chip">ミニテスト</span><h4>単元${u.no}　${esc(u.title)}</h4><p class="rd">${n}問をいっぺんに。答えをタップしよう。</p>`+
-   mt.items.map((x,k)=>{const q=u.quiz[x.i],A=ansOf(q),d=x.ans!=null;
+  const done=mt.items.filter(x=>x.ans!=null),ok=done.filter(x=>x.ans===ansOf(x.q)).length,n=mt.items.length;
+  $("#popBox").innerHTML=`<span class="chip">ミニテスト</span><h4 style="font-size:21px">${esc(mt.title)}</h4><p class="rd">${n}問をいっぺんに。答えをタップしよう。</p>`+
+   mt.items.map((x,k)=>{const q=x.q,A=ansOf(q),d=x.ans!=null;
     return `<div class="mtq"><p class="q">${k+1}. ${q.t==="n"?`<span class="qtype">入試形式</span> `:""}${esc(q.q)}</p><div class="choices">${x.ch.map((c,j)=>{let cl="";if(d){if(c===A)cl="ok";else if(c===x.ans)cl="ng"}return `<button class="${cl}" data-mt="${k}:${j}" ${d?"disabled":""}><b>${"アイウエ"[j]}</b>${esc(c)}</button>`}).join("")}</div>
     ${d?`<div class="fb ${x.ans===A?"ok":"ng"}"><strong>${x.ans===A?"⭕ 正解！":"✖ 正解は「"+esc(A)+"」"}</strong><br>${esc(q.e||"")}</div>`:""}</div>`}).join("")+
-   (done.length===n?`<div class="card" style="text-align:center;margin-top:12px"><div class="score">${ok} / ${n}</div><p>${ok===n?"全問正解！すばらしい！":ok>=3?"いい調子！":"説明をもう一度読んでみよう。"}</p></div>`:"")+
-   `<div class="row" style="justify-content:flex-end;margin-top:10px">${done.length===n?`<button class="btn" data-act="mini">別の問題でもう一度</button>`:""}<button class="btn fill" data-act="close">とじる</button></div>`;
+   (done.length===n?`<div class="card" style="text-align:center;margin-top:12px"><div class="score">${ok} / ${n}</div><p>${ok===n?"全問正解！すばらしい！":ok>=n*0.6?"いい調子！":"説明をもう一度読んでみよう。"}</p></div>`:"")+
+   `<div class="row" style="justify-content:flex-end;margin-top:10px">${done.length===n?`<button class="btn" data-act="mini" ${mt.sec!=null?`data-sec="${mt.sec}"`:""}>別の問題でもう一度</button>`:""}<button class="btn fill" data-act="close">とじる</button></div>`;
 }
 function burst(x,y){for(let i=0;i<14;i++){const e=document.createElement("span");e.className="burst";e.textContent=["🌸","✨","🎉","⭐"][i%4];e.style.left=x+"px";e.style.top=y+"px";const a=Math.random()*Math.PI*2,r=60+Math.random()*90;e.style.setProperty("--dx",Math.cos(a)*r+"px");e.style.setProperty("--dy",Math.sin(a)*r-40+"px");document.body.appendChild(e);setTimeout(()=>e.remove(),950)}}
 function nextBtn(m,t){return `<div class="row" style="justify-content:center;margin:20px 0"><button class="btn fill" data-m="${m}">${t} →</button></div>`}
@@ -1792,14 +1817,14 @@ document.addEventListener("click",e=>{
   if(d.m){st.m=d.m;render(true);return}
   if(d.map!=null){st.map=+d.map;render();return}
   if(d.qm){startQuiz(u,null,d.qm);render();return}
-  if(d.mt!=null){const [k,j]=d.mt.split(":").map(Number),x=mt.items[k];if(x.ans!=null)return;x.ans=x.ch[j];const good=x.ans===ansOf(u.quiz[x.i]);const sc=$("#popBox").scrollTop;miniRender(u);$("#popBox").scrollTop=sc;if(good)burst(e.clientX,e.clientY);return}
+  if(d.mt!=null){const [k,j]=d.mt.split(":").map(Number),x=mt.items[k];if(x.ans!=null)return;x.ans=x.ch[j];const good=x.ans===ansOf(x.q);const sc=$("#popBox").scrollTop;miniRender(u);$("#popBox").scrollTop=sc;if(good)burst(e.clientX,e.clientY);return}
   if(d.ans!=null){const [i,k]=d.ans.split(":").map(Number);if(qz.ans[i]!=null)return;qz.ans[i]=qz.ch[i][k];
     const n=qz.order.indexOf(i)+1;document.getElementById("q"+i).outerHTML=qItem(u,i,n);$("#qhead").innerHTML=qHead(u);$("#qres").innerHTML=qResult(u);return}
   switch(d.act){
     case "restart":startQuiz(u,null,qz.mode);render(true);return;
     case "retryWrong":startQuiz(u,qStat(u).wrong,qz.mode);render(true);return;
     case "close":closePop();return;
-    case "mini":miniOpen(u);return;
+    case "mini":miniOpen(u,d.sec!=null?+d.sec:null);return;
     case "zoom":$("#popBox").innerHTML=`<div style="overflow:auto;max-height:72vh;border-radius:10px"><img src="${el.src}" alt="" style="width:200%;max-width:none;display:block"></div><p class="howto">指で動かして見られます。</p><div class="row" style="justify-content:flex-end"><button class="btn fill" data-act="close">とじる</button></div>`;$("#pop").classList.add("on");return;
     case "copy":navigator.clipboard.writeText(u.illust.prompt).then(()=>toast("コピーしました")).catch(()=>{const r=document.createRange();r.selectNodeContents($("#pr"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("選択しました。長押しでコピーしてください")});return;
     case "rmimg":try{localStorage.removeItem("jrekishi:img:"+u.id)}catch(_){};render();return;
