@@ -69,8 +69,8 @@ pre{white-space:pre-wrap;font:14px/1.7 inherit;font-family:inherit;background:va
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 /* 年表 */
 .tl{list-style:none;margin:0;padding:0;position:relative}
-.tl li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
-.tl .y{font-weight:900;font-size:20px;color:var(--red);text-align:right;line-height:1.4;white-space:nowrap}
+.tl li{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.tl .y{font-weight:900;font-size:18px;color:var(--red);text-align:right;line-height:1.35;overflow-wrap:anywhere}
 .tl .who{display:inline-block;font-size:12px;background:var(--greenbg);color:var(--green);border-radius:6px;padding:0 6px;margin-right:6px;font-weight:700}
 /* 表 */
 table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6}
@@ -153,7 +153,7 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 .howto{font-size:14px;color:var(--sub);margin:6px 0 16px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
-@media(max-width:600px){body{font-size:16.5px}.card{padding:14px}.tl li{grid-template-columns:3.6em minmax(0,1fr);gap:8px}.tl .y{font-size:17px}table{font-size:13.5px}th,td{padding:6px}}
+@media(max-width:600px){body{font-size:16.5px}.card{padding:14px}.tl li{grid-template-columns:5.6em minmax(0,1fr);gap:8px}.tl .y{font-size:15px}table{font-size:13.5px}th,td{padding:6px}}
 </style>
 </head>
 <body>
