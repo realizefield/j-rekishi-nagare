@@ -29,10 +29,13 @@ header{background:var(--red);color:#fff;padding:18px 16px 0}
 header .in{max-width:820px;margin:0 auto}
 h1{font-size:clamp(24px,5vw,34px);line-height:1.15;margin:0 0 4px;font-weight:900}
 .lead{margin:0 0 14px;font-size:14px;opacity:.92}
-.units{display:flex;gap:8px;overflow-x:auto;padding-bottom:0}
-.units button{flex:none;border:0;border-radius:14px 14px 0 0;padding:10px 14px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:15px;line-height:1.3;text-align:left;min-height:44px}
-.units button b{display:block;font-size:12px;opacity:.85}
-.units button[aria-selected=true]{background:var(--bg);color:var(--red)}
+.units{display:grid;gap:6px;padding-bottom:12px}
+.erarow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.erarow>span{flex:none;font-weight:900;font-size:13px;background:rgba(255,255,255,.95);color:var(--red);border-radius:8px;padding:2px 8px;margin-right:2px}
+.units button{flex:none;border:0;border-radius:999px;padding:4px 12px 4px 4px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:14px;line-height:1.3;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.units button b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);font-size:14px}
+.units button[aria-selected=true]{background:var(--bg);color:var(--red)}.units button[aria-selected=true] b{background:var(--red);color:#fff}
+.utitle{font-size:14px;margin:0 0 10px;opacity:.95}
 .modes{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line)}
 .modes button{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;min-height:44px}
 .modes button[aria-selected=true]{border-color:var(--red);background:var(--red);color:#fff}
@@ -142,6 +145,34 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 @media(prefers-reduced-motion:reduce){.burst{display:none}}
 .fab .sub{background:var(--paper);color:var(--ink);font-size:14px;border:1px solid var(--line)}
 .hide{display:none!important}
+/* 音声解説 */
+.vo{position:fixed;inset:0;z-index:25;display:none;background:var(--bg);overflow-y:auto}
+.vo.on{display:block}
+.voin{max-width:820px;margin:0 auto;padding:14px 16px 40px}
+.vohead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vohead h4{margin:0;font-size:19px;color:var(--red);line-height:1.35}
+.vohead .btn{white-space:nowrap;flex:none}
+.credit{font-size:12px;color:var(--sub);text-align:center;margin:10px 0 0}
+.vobar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0}.vobar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.vosub{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-size:19px;line-height:1.9;min-height:6.5em}
+.vosub .rs{cursor:default}
+.voctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.voctl .btn{min-width:64px}
+.vopops{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:6px 0 12px}
+.vopop{background:var(--redbg);border-radius:14px;padding:10px 14px;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.vopop b{display:block;font-size:22px;color:var(--red);line-height:1.3}.vopop small{color:var(--sub);font-size:13px}.vopop p{margin:4px 0 0;font-size:14.5px;line-height:1.6}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.votbl tr{animation:pop .4s ease-out}
+.votbl td:first-child{font-weight:900;color:var(--red);white-space:nowrap}
+.vosum{margin-top:10px}
+.vosum h5{font-size:17px;margin:12px 0 6px}
+@media(prefers-reduced-motion:reduce){.vopop,.votbl tr{animation:none}}
+.secbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+.vobtn{border-color:var(--green);color:var(--green);min-height:40px;padding:4px 14px;font-size:15px}
+.kp{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:4px 12px}
+.kp summary{cursor:pointer;font-weight:900;color:var(--green);min-height:40px;display:flex;align-items:center}
+.kp table{margin:4px 0 10px}
+
 /* 会話 */
 .talk{display:grid;gap:8px;margin:2px 0 12px}
 .say{display:flex;gap:8px;align-items:flex-start}
@@ -173,6 +204,7 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 </div>
 <div class="pop" id="pop" role="dialog" aria-modal="true"><div class="sheetbox" id="popBox"></div></div>
 <div class="toast" id="toast"></div>
+<div class="vo" id="vo" role="dialog" aria-modal="true" aria-label="音声解説"><div class="voin" id="voin"></div></div>
 
 <script>
 /*__DATA__*/
@@ -212,7 +244,10 @@ const h=(location.hash||"").slice(1).match(/^u(\d+)(?:-(\w+))?$/);
 if(h){const i=UNITS.findIndex(u=>u.no==h[1]);if(i>=0)st.u=i;if(h[2]&&MODES.some(m=>m[0]==h[2]))st.m=h[2]}
 
 function renderTabs(){
-  $("#units").innerHTML=UNITS.map((u,i)=>`<button role="tab" aria-selected="${i==st.u}" data-u="${i}"><b>単元${u.no}</b>${esc(u.title)}</button>`).join("");
+  const SHORT={1:"古代文明",2:"縄文・弥生",3:"古墳",4:"飛鳥",5:"奈良",6:"平安",7:"武士の登場",8:"鎌倉",9:"元寇",10:"南北朝・室町",11:"応仁・戦国"};
+  const btn=(u,i)=>`<button role="tab" aria-selected="${i==st.u}" data-u="${i}" title="単元${u.no} ${esc(u.title)}"><b>${u.no}</b>${esc(u.short||SHORT[u.no]||u.title)}</button>`;
+  const g=[["古代",u=>u.no<=6],["中世",u=>u.no>=7&&u.no<=11],["近世以降",u=>u.no>11]];
+  $("#units").innerHTML=g.map(([n,f])=>{const b=UNITS.map((u,i)=>f(u)?btn(u,i):"").join("");return b?`<div class="erarow"><span>${n}</span>${b}</div>`:""}).join("");
   const u0=UNITS[st.u];
   $("#modes").innerHTML=MODES.filter(([k])=>k!=="map"||(u0.maps&&u0.maps.length)).map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("");
 }
@@ -235,7 +270,7 @@ function illus(u){
 function flow(u){
   return head(u)+`<div class="catch">${esc(u.catch)}</div>`+illus(u)+
   `<p class="howto">赤い字が重要語句。右下の「赤シート」で隠し、タップで1つずつめくれます。図はタップすると大きく見られます。</p>`+
-  u.flow.map((s,si)=>`<section class="card"><h3>${esc(s.h)}</h3>${s.img?`<img class="sumimg" data-act="zoom" src="${esc(s.img)}" alt="${esc(s.imgAlt||"")}の図" loading="lazy">`:""}${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.fig?`<figure class="fig2"><figcaption>${esc(s.fig.title)}</figcaption><div class="scroll">${s.fig.svg}</div><p class="howto">${esc(s.fig.note)}</p></figure>`:""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}${secQs(u,s).length>=2?`<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn secmini" data-act="mini" data-sec="${si}">${esc(s.h.charAt(0))} のミニテスト</button></div>`:""}</section>`).join("")+
+  u.flow.map((s,si)=>`<section class="card"><h3>${esc(s.h)}</h3>${s.img?`<img class="sumimg" data-act="zoom" src="${esc(s.img)}" alt="${esc(s.imgAlt||"")}の図" loading="lazy">`:""}${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.fig?`<figure class="fig2"><figcaption>${esc(s.fig.title)}</figcaption><div class="scroll">${s.fig.svg}</div><p class="howto">${esc(s.fig.note)}</p></figure>`:""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}${kpTable(s)}<div class="secbtns"><button class="btn vobtn" data-act="voice" data-sec="${si}">🔊 音声解説</button>${secQs(u,s).length>=2?`<button class="btn secmini" data-act="mini" data-sec="${si}">${esc(s.h.charAt(0))} のミニテスト</button>`:""}</div></section>`).join("")+
   (u.tables||[]).map(t=>`<section class="card"><h3>${esc(t.title)}</h3>${t.img&&typeof IMG!=="undefined"&&IMG[t.img]?`<p class="howto" style="margin:0">画像をタップすると大きく見られます。</p><img class="sumimg" data-act="zoom" src="${IMG[t.img]}" alt="${esc(t.title)}のイラスト" loading="lazy">`:""}<div class="scroll"><table><thead><tr>${t.head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`).join("")+
   `<div class="row" style="justify-content:center;margin:20px 0 0"><button class="btn" style="border-color:var(--gold);color:var(--gold)" data-act="mini">ミニテスト（5問）</button></div>`+nextBtn("tl","年表で流れを確認する");
 }
@@ -280,6 +315,80 @@ function miniRender(u){
    (done.length===n?`<div class="card" style="text-align:center;margin-top:12px"><div class="score">${ok} / ${n}</div><p>${ok===n?"全問正解！すばらしい！":ok>=n*0.6?"いい調子！":"説明をもう一度読んでみよう。"}</p></div>`:"")+
    `<div class="row" style="justify-content:flex-end;margin-top:10px">${done.length===n?`<button class="btn" data-act="mini" ${mt.sec!=null?`data-sec="${mt.sec}"`:""}>別の問題でもう一度</button>`:""}<button class="btn fill" data-act="close">とじる</button></div>`;
 }
+
+/* ----- 重要ポイントの整理（カードの語句の表） ----- */
+const short=d=>{const i=d.indexOf("。");return i>0?d.slice(0,i+1):d};
+function kpRows(s){return keysIn(s).map(k=>[k,TERMS[k]])}
+function kpTable(s){const r=kpRows(s);if(!r.length)return "";
+  return `<details class="kp"><summary>📋 重要ポイントの整理（${r.length}語）</summary><div class="scroll"><table><thead><tr><th>重要語句</th><th>ポイント</th></tr></thead><tbody>${r.map(([k,t])=>`<tr><td>${esc(k)}<br><small>${esc(t.r)}</small></td><td>${esc(short(t.d))}</td></tr>`).join("")}</tbody></table></div>${s.point?`<div class="point">${fmt(s.point)}</div>`:""}</details>`}
+
+/* ----- 音声解説：文を読み上げ、出てきた語句をポップで表に追加 ----- */
+let vo=null;
+const SYN=window.speechSynthesis;
+function sayText(x){ /* 読み上げ用：[[語句]]は語句の読み、{漢字:よみ}はよみに */
+  return x.replace(/\[\[(.+?)\]\]/g,(m,a)=>{const [t,k]=a.split("=");const key=k||strip(t);return TERMS[key]&&!k&&strip(t)===key?TERMS[key].r:t})
+   .replace(/\(\((.+?)\)\)/g,(m,a)=>a.split("=")[0]).replace(/\{([^:{}]+):([^{}]+)\}/g,"$2").replace(/\*\*/g,"").replace(/→/g,"、").replace(/[＝=]/g,"は、").replace(/[「」『』（）()]/g," ")}
+function sentences(s){const out=[];
+  const push=(txt,label)=>{(txt.match(/[^。！？]+[。！？]?/g)||[]).forEach((x,i)=>{if(x.trim())out.push({t:x.trim(),label:i===0?label:""})})};
+  s.p.forEach(p=>push(p,""));if(s.point)push(s.point,"つながりポイント");if(s.exam)push(s.exam,"テストに出る");return out}
+function voOpen(u,si){
+  const s=u.flow[si];vo={u,si,s,list:sentences(s),i:0,playing:false,shown:[],rate:store.get("rate",1),timers:[]};
+  $("#vo").classList.add("on");document.body.style.overflow="hidden";voRender();voPlay();
+}
+function voClose(){voStop();vo=null;$("#vo").classList.remove("on");document.body.style.overflow=""}
+function voStop(){if(!vo)return;vo.playing=false;vo.timers.forEach(clearTimeout);vo.timers=[];if(vo.au){vo.au.onended=null;vo.au.pause();vo.au=null}if(SYN)SYN.cancel()}
+function voRender(){
+  const {s,list,i}=vo, end=i>=list.length, cur=list[Math.min(i,list.length-1)];
+  const rows=vo.shown.map(k=>[k,TERMS[k]]);
+  $("#voin").innerHTML=`<div class="vohead"><h4>🔊 ${esc(s.h)}</h4><button class="btn ghost" data-vo="close">とじる</button></div>
+   <div class="vobar"><i style="width:${Math.min(i,list.length)/list.length*100}%"></i></div>
+   ${end?"":`<div class="vosub">${cur.label?`<span class="chip">${esc(cur.label)}</span><br>`:""}${fmt(cur.t)}</div>`}
+   <div class="voctl">${end?`<button class="btn fill" data-vo="again">▶ もう一度聞く</button>`:`<button class="btn" data-vo="prev" aria-label="前の文">⏮</button><button class="btn fill" data-vo="toggle">${vo.playing?"⏸ 一時停止":"▶ 再生"}</button><button class="btn" data-vo="next" aria-label="次の文">⏭</button>`}
+    <button class="btn ghost" data-vo="rate">速さ ${vo.rate===1?"ふつう":vo.rate<1?"ゆっくり":"はやい"}</button></div>
+   ${!SYN&&typeof AUDIO==="undefined"?`<p class="howto">このブラウザでは音声が出ません。文字だけ自動で進みます。</p>`:""}
+   ${end?voSummary():`<div class="vopops" id="vopops">${vo.shown.slice(-4).map(k=>popCard(k,false)).join("")}</div>
+   ${rows.length?`<h5 style="margin:6px 0">【表】重要語句</h5><div class="scroll"><table class="votbl"><thead><tr><th>重要語句</th><th>ポイント</th></tr></thead><tbody id="votb">${rows.map(([k,t])=>`<tr style="animation:none"><td>${esc(k)}</td><td>${esc(short(t.d))}</td></tr>`).join("")}</tbody></table></div>`:`<div class="scroll"><table class="votbl hide"><tbody id="votb"></tbody></table></div>`}`}`;
+}
+function popCard(k,anim){const t=TERMS[k];return `<div class="vopop" ${anim?"":'style="animation:none"'}><b>${esc(k)}</b><small>${esc(t.r)}${t.y?"　"+esc(t.y):""}</small><p>${esc(short(t.d))}</p></div>`}
+function voSummary(){const rows=kpRows(vo.s);
+  return `<div class="vosum card"><h3>📋 重要ポイントの整理</h3>${rows.length?`<div class="scroll"><table class="votbl"><thead><tr><th>重要語句</th><th>ポイント</th></tr></thead><tbody>${rows.map(([k,t],n)=>`<tr style="animation-delay:${n*.12}s"><td>${esc(k)}<br><small>${esc(t.r)}</small></td><td>${esc(short(t.d))}</td></tr>`).join("")}</tbody></table></div>`:""}
+   ${vo.s.point?`<div class="point">${fmt(vo.s.point)}</div>`:""}${vo.s.exam?`<div class="exam">${fmt(vo.s.exam)}</div>`:""}
+   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn secmini" data-vo="mini">このカードのミニテスト</button><button class="btn ghost" data-vo="close">とじる</button></div></div><p class="credit">音声：VOICEVOX:四国めたん</p>`}
+function voShowTerm(k){
+  if(!vo||vo.shown.includes(k))return;vo.shown.push(k);
+  const box=$("#vopops");if(box){box.insertAdjacentHTML("beforeend",popCard(k,true));while(box.children.length>4)box.firstElementChild.remove()}
+  const tb=$("#votb");if(tb){tb.closest("table").classList.remove("hide");if(!tb.closest("table").querySelector("thead"))tb.insertAdjacentHTML("beforebegin",`<thead><tr><th>重要語句</th><th>ポイント</th></tr></thead>`);tb.insertAdjacentHTML("beforeend",`<tr><td>${esc(k)}</td><td>${esc(short(TERMS[k].d))}</td></tr>`)}
+}
+function voSpeak(){
+  if(!vo||!vo.playing)return;
+  if(vo.i>=vo.list.length){vo.playing=false;voRender();return}
+  voRender();
+  const cur=vo.list[vo.i], keys=keysIn({t:cur.t}).filter(k=>!vo.shown.includes(k));
+  const txt=(cur.label?cur.label+"。":"")+sayText(cur.t);
+  const dur=Math.max(1500,txt.length*150/vo.rate);
+  keys.forEach((k,n)=>vo.timers.push(setTimeout(()=>voShowTerm(k),400+n*Math.min(1400,dur/(keys.length+1)))));
+  const next=()=>{if(!vo||!vo.playing)return;vo.timers.push(setTimeout(()=>{if(!vo||!vo.playing)return;vo.i++;voSpeak()},350))};
+  const af=`u${vo.u.no}_${vo.si}_${vo.i}.mp3`;
+  if(typeof AUDIO!=="undefined"&&AUDIO.includes(af)){const au=new Audio("audio/"+af);au.playbackRate=vo.rate;au.onended=next;au.onerror=()=>vo.timers.push(setTimeout(next,dur));vo.au=au;au.play().catch(()=>vo.timers.push(setTimeout(next,dur)));return}
+  if(SYN){const ut=new SpeechSynthesisUtterance(txt);ut.lang="ja-JP";ut.rate=vo.rate;const v=SYN.getVoices().find(v=>/^ja/i.test(v.lang));if(v)ut.voice=v;
+    ut.onend=next;ut.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")next()};vo.ut=ut;SYN.speak(ut)}
+  else vo.timers.push(setTimeout(next,dur));
+}
+function voPlay(){if(!vo)return;if(vo.i>=vo.list.length){vo.i=0;vo.shown=[]}voStop();vo.playing=true;voSpeak()}
+function voGo(d){if(!vo)return;const was=vo.playing;voStop();vo.i=Math.max(0,Math.min(vo.list.length-1,vo.i+d));
+  keysIn({t:vo.list.slice(0,vo.i).map(x=>x.t).join("")}).forEach(k=>{if(!vo.shown.includes(k))vo.shown.push(k)});
+  if(was){vo.playing=true;voSpeak()}else voRender()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vo]");if(!b||!vo)return;e.stopPropagation();
+  const a=b.dataset.vo;
+  if(a==="close")voClose();
+  else if(a==="toggle"){if(vo.playing){voStop();voRender()}else voPlay()}
+  else if(a==="prev")voGo(-1);else if(a==="next")voGo(1);
+  else if(a==="again"){vo.i=0;vo.shown=[];voPlay()}
+  else if(a==="rate"){vo.rate=vo.rate===1?1.25:vo.rate>1?0.8:1;store.set("rate",vo.rate);const was=vo.playing;voStop();if(was){vo.playing=true;voSpeak()}else voRender()}
+  else if(a==="mini"){const u=vo.u,si=vo.si;voClose();miniOpen(u,si)}
+},true);
+if(SYN&&SYN.onvoiceschanged!==undefined)SYN.onvoiceschanged=()=>{};
+
 function burst(x,y){for(let i=0;i<14;i++){const e=document.createElement("span");e.className="burst";e.textContent=["🌸","✨","🎉","⭐"][i%4];e.style.left=x+"px";e.style.top=y+"px";const a=Math.random()*Math.PI*2,r=60+Math.random()*90;e.style.setProperty("--dx",Math.cos(a)*r+"px");e.style.setProperty("--dy",Math.sin(a)*r-40+"px");document.body.appendChild(e);setTimeout(()=>e.remove(),950)}}
 function nextBtn(m,t){return `<div class="row" style="justify-content:center;margin:20px 0"><button class="btn fill" data-m="${m}">${t} →</button></div>`}
 
@@ -405,6 +514,7 @@ document.addEventListener("click",e=>{
     case "retryWrong":startQuiz(u,qStat(u).wrong,qz.mode);render(true);return;
     case "close":closePop();return;
     case "mini":miniOpen(u,d.sec!=null?+d.sec:null);return;
+    case "voice":voOpen(u,+d.sec);return;
     case "zoom":$("#popBox").innerHTML=`<div style="overflow:auto;max-height:72vh;border-radius:10px"><img src="${el.src}" alt="" style="width:200%;max-width:none;display:block"></div><p class="howto">指で動かして見られます。</p><div class="row" style="justify-content:flex-end"><button class="btn fill" data-act="close">とじる</button></div>`;$("#pop").classList.add("on");return;
     case "copy":navigator.clipboard.writeText(u.illust.prompt).then(()=>toast("コピーしました")).catch(()=>{const r=document.createRange();r.selectNodeContents($("#pr"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("選択しました。長押しでコピーしてください")});return;
     case "rmimg":try{localStorage.removeItem("jrekishi:img:"+u.id)}catch(_){};render();return;
@@ -415,7 +525,7 @@ document.addEventListener("click",e=>{
     showTerm(d.k);
   }
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closePop();if((e.key==="Enter"||e.key===" ")&&e.target.matches(".rs,.gl")){e.preventDefault();e.target.click()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(vo)voClose();else closePop()}if((e.key==="Enter"||e.key===" ")&&e.target.matches(".rs,.gl")){e.preventDefault();e.target.click()}});
 $("#pop").addEventListener("click",e=>{if(e.target.id==="pop")closePop()});
 $("#sheetBtn").addEventListener("click",()=>setSheet(!st.sheet));
 $("#openAll").addEventListener("click",()=>{const all=document.querySelectorAll(".rs");const anyHidden=[...all].some(x=>!x.classList.contains("open"));all.forEach(x=>x.classList.toggle("open",anyHidden));$("#openAll").textContent=anyHidden?"ぜんぶかくす":"ぜんぶめくる"});
