@@ -1,5 +1,6 @@
 const fs=require('fs');
-const d=fs.readFileSync(__dirname+"/data.js","utf8"),a=fs.readFileSync(__dirname+"/app.html","utf8");
+const ud=fs.existsSync(__dirname+"/units")?fs.readdirSync(__dirname+"/units").filter(f=>f.endsWith(".js")).sort().map(f=>fs.readFileSync(__dirname+"/units/"+f,"utf8")).join("\n"):"";
+const d=fs.readFileSync(__dirname+"/data.js","utf8")+"\n"+ud+"\nUNITS.sort((a,b)=>a.no-b.no);\n",a=fs.readFileSync(__dirname+"/app.html","utf8");
 const im=fs.existsSync(__dirname+"/images.js")?fs.readFileSync(__dirname+"/images.js","utf8"):"";
 fs.writeFileSync(__dirname+"/index.html",a.replace('/*__DATA__*/',()=>im+"\n"+d));
 const tx=fs.readFileSync(__dirname+"/text-src.html","utf8");

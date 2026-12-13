@@ -135,6 +135,10 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 .fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:10;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .fab button{border:0;border-radius:999px;padding:12px 18px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,.18);min-height:48px}
 .fab .main{background:var(--sheet);color:#fff;font-size:16px}
+.fab .mini{background:var(--gold);color:#fff;font-size:16px}
+.mtq{border-top:1px dashed var(--line);padding:12px 0 4px}.mtq .q{font-size:17px;margin:0 0 8px}.mtq .choices button{font-size:15.5px;min-height:46px;padding:8px 12px}
+.burst{position:fixed;z-index:40;pointer-events:none;font-size:22px;animation:burst .9s ease-out forwards}@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.burst{display:none}}
 .fab .sub{background:var(--paper);color:var(--ink);font-size:14px;border:1px solid var(--line)}
 .hide{display:none!important}
 /* 会話 */
@@ -164,6 +168,7 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 <div class="fab" id="fab">
   <button class="sub hide" id="openAll">ぜんぶめくる</button>
   <button class="main" id="sheetBtn">赤シート OFF</button>
+  <button class="mini" data-act="mini">ミニテスト</button>
 </div>
 <div class="pop" id="pop" role="dialog" aria-modal="true"><div class="sheetbox" id="popBox"></div></div>
 <div class="toast" id="toast"></div>
@@ -207,7 +212,8 @@ if(h){const i=UNITS.findIndex(u=>u.no==h[1]);if(i>=0)st.u=i;if(h[2]&&MODES.some(
 
 function renderTabs(){
   $("#units").innerHTML=UNITS.map((u,i)=>`<button role="tab" aria-selected="${i==st.u}" data-u="${i}"><b>単元${u.no}</b>${esc(u.title)}</button>`).join("");
-  $("#modes").innerHTML=MODES.map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("");
+  const u0=UNITS[st.u];
+  $("#modes").innerHTML=MODES.filter(([k])=>k!=="map"||(u0.maps&&u0.maps.length)).map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("");
 }
 function head(u){return `<h2>単元${u.no}　${esc(u.title)}</h2><p class="meta">${esc(u.era)}／${esc(u.page)}</p>`}
 
@@ -230,14 +236,31 @@ function flow(u){
   `<p class="howto">赤い字が重要語句。右下の「赤シート」で隠し、タップで1つずつめくれます。図はタップすると大きく見られます。</p>`+
   u.flow.map(s=>`<section class="card"><h3>${esc(s.h)}</h3>${s.img?`<img class="sumimg" data-act="zoom" src="${esc(s.img)}" alt="${esc(s.imgAlt||"")}の図" loading="lazy">`:""}${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.fig?`<figure class="fig2"><figcaption>${esc(s.fig.title)}</figcaption><div class="scroll">${s.fig.svg}</div><p class="howto">${esc(s.fig.note)}</p></figure>`:""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}</section>`).join("")+
   (u.tables||[]).map(t=>`<section class="card"><h3>${esc(t.title)}</h3>${t.img&&typeof IMG!=="undefined"&&IMG[t.img]?`<p class="howto" style="margin:0">画像をタップすると大きく見られます。</p><img class="sumimg" data-act="zoom" src="${IMG[t.img]}" alt="${esc(t.title)}のイラスト" loading="lazy">`:""}<div class="scroll"><table><thead><tr>${t.head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`).join("")+
-  nextBtn("tl","年表で流れを確認する");
+  `<div class="row" style="justify-content:center;margin:20px 0 0"><button class="btn" style="border-color:var(--gold);color:var(--gold)" data-act="mini">ミニテスト（5問）</button></div>`+nextBtn("tl","年表で流れを確認する");
 }
 function talk(a){return a?`<div class="talk">${a.map(([w,t])=>`<div class="say ${w==="T"?"t":"s"}"><span class="who2">${w==="T"?"先生":"ソラ"}</span><p>${fmt(t)}</p></div>`).join("")}</div>`:""}
+/* ----- ミニテスト（単元の問題から5問をいっぺんに） ----- */
+let mt=null;
+function miniOpen(u){
+  const idx=shuffle(u.quiz.map((q,i)=>i)).slice(0,5);
+  mt={u:u.id,items:idx.map(i=>({i,ch:u.quiz[i].fixed?u.quiz[i].c.slice():shuffle(u.quiz[i].c),ans:null}))};
+  miniRender(u);$("#pop").classList.add("on");$("#popBox").scrollTop=0;
+}
+function miniRender(u){
+  const done=mt.items.filter(x=>x.ans!=null),ok=done.filter(x=>x.ans===ansOf(u.quiz[x.i])).length,n=mt.items.length;
+  $("#popBox").innerHTML=`<span class="chip">ミニテスト</span><h4>単元${u.no}　${esc(u.title)}</h4><p class="rd">${n}問をいっぺんに。答えをタップしよう。</p>`+
+   mt.items.map((x,k)=>{const q=u.quiz[x.i],A=ansOf(q),d=x.ans!=null;
+    return `<div class="mtq"><p class="q">${k+1}. ${q.t==="n"?`<span class="qtype">入試形式</span> `:""}${esc(q.q)}</p><div class="choices">${x.ch.map((c,j)=>{let cl="";if(d){if(c===A)cl="ok";else if(c===x.ans)cl="ng"}return `<button class="${cl}" data-mt="${k}:${j}" ${d?"disabled":""}><b>${"アイウエ"[j]}</b>${esc(c)}</button>`}).join("")}</div>
+    ${d?`<div class="fb ${x.ans===A?"ok":"ng"}"><strong>${x.ans===A?"⭕ 正解！":"✖ 正解は「"+esc(A)+"」"}</strong><br>${esc(q.e||"")}</div>`:""}</div>`}).join("")+
+   (done.length===n?`<div class="card" style="text-align:center;margin-top:12px"><div class="score">${ok} / ${n}</div><p>${ok===n?"全問正解！すばらしい！":ok>=3?"いい調子！":"説明をもう一度読んでみよう。"}</p></div>`:"")+
+   `<div class="row" style="justify-content:flex-end;margin-top:10px">${done.length===n?`<button class="btn" data-act="mini">別の問題でもう一度</button>`:""}<button class="btn fill" data-act="close">とじる</button></div>`;
+}
+function burst(x,y){for(let i=0;i<14;i++){const e=document.createElement("span");e.className="burst";e.textContent=["🌸","✨","🎉","⭐"][i%4];e.style.left=x+"px";e.style.top=y+"px";const a=Math.random()*Math.PI*2,r=60+Math.random()*90;e.style.setProperty("--dx",Math.cos(a)*r+"px");e.style.setProperty("--dy",Math.sin(a)*r-40+"px");document.body.appendChild(e);setTimeout(()=>e.remove(),950)}}
 function nextBtn(m,t){return `<div class="row" style="justify-content:center;margin:20px 0"><button class="btn fill" data-m="${m}">${t} →</button></div>`}
 
 /* ----- 年表 ----- */
 function tl(u){
-  return head(u)+`<p class="howto">年号と出来事をセットで。赤シートで隠して言えるかチェック！</p><section class="card"><ul class="tl">${u.timeline.map(e=>`<li><div class="y">${esc(e.y)}</div><div>${e.who?`<span class="who">${esc(e.who)}</span>`:""}${fmt(e.t)}</div></li>`).join("")}</ul></section>`+nextBtn("map","地図で場所を確認する");
+  return head(u)+`<p class="howto">年号と出来事をセットで。赤シートで隠して言えるかチェック！</p><section class="card"><ul class="tl">${u.timeline.map(e=>`<li><div class="y">${esc(e.y)}</div><div>${e.who?`<span class="who">${esc(e.who)}</span>`:""}${fmt(e.t)}</div></li>`).join("")}</ul></section>`+(u.maps&&u.maps.length?nextBtn("map","地図で場所を確認する"):nextBtn("quiz","4択テストに挑戦"));
 }
 
 /* ----- 地図 ----- */
@@ -314,10 +337,11 @@ function terms(u){
 const VIEWS={flow,tl,map,quiz,terms};
 function render(scroll){
   const u=UNITS[st.u];
+  if(st.m==="map"&&!(u.maps&&u.maps.length))st.m="flow";
   renderTabs();
   $("#main").innerHTML=VIEWS[st.m](u);
   const sheetOK=st.m==="flow"||st.m==="tl";
-  $("#fab").classList.toggle("hide",!sheetOK);
+  $("#sheetBtn").classList.toggle("hide",!sheetOK);if(!sheetOK)$("#openAll").classList.add("hide");else $("#openAll").classList.toggle("hide",!st.sheet);
   document.body.classList.toggle("sheet",st.sheet&&sheetOK);
   const hs="u"+u.no+"-"+st.m; if(location.hash.slice(1)!==hs)history.replaceState(null,"","#"+hs);
   store.set("last",{u:st.u,m:st.m});
@@ -341,19 +365,21 @@ function showTerm(k){
 function closePop(){$("#pop").classList.remove("on")}
 
 document.addEventListener("click",e=>{
-  const el=e.target.closest("[data-u],[data-m],[data-map],[data-ans],[data-act],[data-k],[data-qm]");
+  const el=e.target.closest("[data-u],[data-m],[data-map],[data-ans],[data-act],[data-k],[data-qm],[data-mt]");
   if(!el)return;
   const d=el.dataset, u=UNITS[st.u];
   if(d.u!=null){st.u=+d.u;st.map=0;render(true);return}
   if(d.m){st.m=d.m;render(true);return}
   if(d.map!=null){st.map=+d.map;render();return}
   if(d.qm){startQuiz(u,null,d.qm);render();return}
+  if(d.mt!=null){const [k,j]=d.mt.split(":").map(Number),x=mt.items[k];if(x.ans!=null)return;x.ans=x.ch[j];const good=x.ans===ansOf(u.quiz[x.i]);const sc=$("#popBox").scrollTop;miniRender(u);$("#popBox").scrollTop=sc;if(good)burst(e.clientX,e.clientY);return}
   if(d.ans!=null){const [i,k]=d.ans.split(":").map(Number);if(qz.ans[i]!=null)return;qz.ans[i]=qz.ch[i][k];
     const n=qz.order.indexOf(i)+1;document.getElementById("q"+i).outerHTML=qItem(u,i,n);$("#qhead").innerHTML=qHead(u);$("#qres").innerHTML=qResult(u);return}
   switch(d.act){
     case "restart":startQuiz(u,null,qz.mode);render(true);return;
     case "retryWrong":startQuiz(u,qStat(u).wrong,qz.mode);render(true);return;
     case "close":closePop();return;
+    case "mini":miniOpen(u);return;
     case "zoom":$("#popBox").innerHTML=`<div style="overflow:auto;max-height:72vh;border-radius:10px"><img src="${el.src}" alt="" style="width:200%;max-width:none;display:block"></div><p class="howto">指で動かして見られます。</p><div class="row" style="justify-content:flex-end"><button class="btn fill" data-act="close">とじる</button></div>`;$("#pop").classList.add("on");return;
     case "copy":navigator.clipboard.writeText(u.illust.prompt).then(()=>toast("コピーしました")).catch(()=>{const r=document.createRange();r.selectNodeContents($("#pr"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("選択しました。長押しでコピーしてください")});return;
     case "rmimg":try{localStorage.removeItem("jrekishi:img:"+u.id)}catch(_){};render();return;
