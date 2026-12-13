@@ -29,6 +29,7 @@ h3{font-size:16.5px;color:var(--red);margin:14px 0 6px;border-left:6px solid var
 h4{font-size:15px;margin:16px 0 6px;background:var(--ink);color:#fff;display:inline-block;padding:0 12px;border-radius:6px}
 p{margin:0 0 6px;text-indent:1em}
 .rs{color:var(--red);font-weight:700}
+.fig{display:block;width:100%;max-width:135mm;margin:4px auto 8px;border:1px solid var(--line);border-radius:8px;break-inside:avoid}
 .blank{display:inline-block;min-width:6.5em;border-bottom:1.5px solid var(--ink);text-align:left;font-weight:700;color:var(--ink);text-indent:0;line-height:1.5}
 .blank b{font-size:11px;color:var(--sub);margin-right:2px}
 rt{font-size:9px;color:var(--sub);font-weight:500}
@@ -116,7 +117,7 @@ function unitPage(u){
    <div class="catch">${esc(u.catch)}</div>
    <div class="steps">${u.flowSteps.map(s=>`<span>${esc(s)}</span>`).join("<i>→</i>")}</div>
    <h4>流れでわかる</h4>`;
-  h+=u.flow.map(s=>`<h3>${esc(s.h)}</h3>${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}`).join("");
+  h+=u.flow.map(s=>`<h3>${esc(s.h)}</h3>${s.img?`<img class="fig" src="${esc(s.img)}" alt="${esc(s.imgAlt||"")}">`:""}${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}`).join("");
   h+=(u.tables||[]).map(t=>`<h4>${esc(t.title)}</h4><table><thead><tr>${t.head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("");
   h+=`<h4>年表で確認</h4><table class="tl"><tbody>${u.timeline.map(e=>`<tr><td>${esc(e.y)}</td><td>${fmt(e.t)}</td></tr>`).join("")}</tbody></table>`;
   const ans=[];

@@ -215,7 +215,7 @@ function head(u){return `<h2>単元${u.no}　${esc(u.title)}</h2><p class="meta"
 function illus(u){
   const key="img:"+u.id, img=u.illust.img||store.get(key,"");
   return `<section class="illus">
-   <div class="img">${img?`<img src="${esc(img)}" alt="単元${u.no}の時代の流れイラスト">`:`<div>ここに「時代の流れ」イラストが入ります<br>下の指示文をChatGPTに貼って画像を作り、<br>「画像を入れる」で表示できます</div>`}</div>
+   ${img?`<div class="img"><img src="${esc(img)}" alt="単元${u.no}の時代の流れイラスト"></div>`:""}
    <div class="steps">${u.flowSteps.map(s=>`<div><span>${esc(s)}</span></div>`).join("")}</div>
    <details><summary>先生用：イラストのChatGPT指示文</summary>
     <pre id="pr">${esc(u.illust.prompt)}</pre>
@@ -227,8 +227,8 @@ function illus(u){
 }
 function flow(u){
   return head(u)+`<div class="catch">${esc(u.catch)}</div>`+illus(u)+
-  `<p class="howto">赤い字が重要語句。右下の「赤シート」で隠し、タップで1つずつめくれます。</p>`+
-  u.flow.map(s=>`<section class="card"><h3>${esc(s.h)}</h3>${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.fig?`<figure class="fig2"><figcaption>${esc(s.fig.title)}</figcaption><div class="scroll">${s.fig.svg}</div><p class="howto">${esc(s.fig.note)}</p></figure>`:""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}</section>`).join("")+
+  `<p class="howto">赤い字が重要語句。右下の「赤シート」で隠し、タップで1つずつめくれます。図はタップすると大きく見られます。</p>`+
+  u.flow.map(s=>`<section class="card"><h3>${esc(s.h)}</h3>${s.img?`<img class="sumimg" data-act="zoom" src="${esc(s.img)}" alt="${esc(s.imgAlt||"")}の図" loading="lazy">`:""}${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.fig?`<figure class="fig2"><figcaption>${esc(s.fig.title)}</figcaption><div class="scroll">${s.fig.svg}</div><p class="howto">${esc(s.fig.note)}</p></figure>`:""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}</section>`).join("")+
   (u.tables||[]).map(t=>`<section class="card"><h3>${esc(t.title)}</h3>${t.img&&typeof IMG!=="undefined"&&IMG[t.img]?`<p class="howto" style="margin:0">画像をタップすると大きく見られます。</p><img class="sumimg" data-act="zoom" src="${IMG[t.img]}" alt="${esc(t.title)}のイラスト" loading="lazy">`:""}<div class="scroll"><table><thead><tr>${t.head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`).join("")+
   nextBtn("tl","年表で流れを確認する");
 }
