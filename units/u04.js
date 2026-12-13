@@ -116,8 +116,8 @@ UNITS.push({
       {n:"白村江",k:"白村江の戦い",lon:126.7,lat:36.0,dx:-10,dy:20},
       {n:"高句麗",lon:126.3,lat:40.3,a:1,small:1},
       {n:"新羅",lon:128.9,lat:36.4,a:1,small:1},
-      {n:"百済",lon:127.1,lat:35.0,a:1,small:1},
-      {n:"隋・唐",k:"唐",lon:118.3,lat:35.5,a:1,col:"var(--red)"}
+      {n:"百済",lon:127.7,lat:35.2,a:1,small:1},
+      {n:"隋・唐",k:"唐",lon:120.6,lat:35.5,a:1,col:"var(--red)"}
      ]}
   ],
   quiz:[
