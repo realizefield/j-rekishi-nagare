@@ -182,6 +182,8 @@ function back(u,qs,ans){
 }
 /* 裏の語句表を、ページに入りきる数までへらす */
 function fit(){
+  document.querySelectorAll(".front").forEach(pg=>{const t=pg.querySelector(".nen");let z=1;
+    while(z>0.7&&pg.scrollHeight>pg.clientHeight+1){z-=0.03;t.style.zoom=z}});
   document.querySelectorAll(".col").forEach(c=>{const rows=c.querySelectorAll(".terms tr");let n=rows.length;
     while(n>0&&c.scrollHeight>c.clientHeight+1){rows[--n].remove()}});
   document.querySelectorAll(".ansterms").forEach(a=>{const pg=document.querySelector(`.back[data-u="${a.dataset.u}"]`);
