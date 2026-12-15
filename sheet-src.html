@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中学歴史 流れでわかる歴史 A4表裏テキスト（印刷用）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#24232b;--sub:#6b6875;--line:#cfc7ba;--red:#d6273a;--redbg:#fde9ea;--green:#2f7d5b;--greenbg:#e6f4ec;--gold:#9a6a0c;--goldbg:#fbf1dc}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e4dc;color:var(--ink);font:15px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.bar h1{font-size:18px;margin:0;font-weight:900}
+.bar label{font-size:14px;font-weight:700;display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.bar button,.bar a{font:inherit;font-weight:900;border:0;border-radius:999px;padding:6px 16px;background:#fff;color:var(--red);cursor:pointer;text-decoration:none;font-size:14px}
+.bar .grp{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* A4 1ページ（余白10mm） */
+.page{background:#fff;width:210mm;height:297mm;margin:16px auto;padding:10mm 11mm;box-shadow:0 2px 12px rgba(0,0,0,.1);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.side{position:absolute;top:4mm;right:11mm;font-size:10px;color:var(--sub);font-weight:700}
+.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid var(--red);padding-bottom:4px;margin-bottom:8px;gap:10px}
+.head h2{margin:0;font-size:25px;line-height:1.25;font-weight:900}
+.head h2 small{display:block;font-size:13px;color:var(--red)}
+.head .name{font-size:13px;color:var(--sub);white-space:nowrap;text-align:right;line-height:2}
+.goal{border:2px solid var(--red);border-radius:10px;padding:6px 12px 6px;font-size:15px;font-weight:700;margin-bottom:8px;line-height:1.6}
+.goal b{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:0 8px;font-size:13px;margin-right:6px}
+h4{font-size:15px;margin:4px 0 6px;background:var(--ink);color:#fff;display:inline-block;padding:0 12px;border-radius:6px;align-self:flex-start}
+.steps{display:flex;flex-wrap:wrap;gap:4px 0;margin:0 0 8px;font-size:13.5px;font-weight:700;align-items:center}
+.steps span{background:var(--redbg);color:var(--red);border-radius:6px;padding:1px 8px}
+.steps i{color:var(--sub);font-style:normal;padding:0 4px}
+/* 年表の流れ（穴うめ） */
+.flow{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:34mm 1fr;gap:0 8px;align-items:stretch}
+.yr{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right;font-weight:900;color:var(--red);font-size:15px;line-height:1.25}
+.yr small{font-size:11px;color:var(--sub);font-weight:700}
+.ev{border:1.5px solid var(--ink);border-radius:8px;padding:5px 10px;font-size:16px;line-height:2.15}
+.arrow{grid-column:2;text-align:left;padding-left:14mm;color:var(--red);font-size:13px;line-height:1.1;font-weight:900}
+.blank{display:inline-block;border:1.5px solid var(--ink);border-radius:5px;height:1.75em;vertical-align:middle;line-height:1.7;margin:0 2px;padding:0 3px;text-align:left;background:#fff}
+.blank b{font-size:11px;color:var(--sub);vertical-align:top;line-height:1.2}
+.blank.ans{border-color:var(--red);color:var(--red);font-weight:900;font-size:15px}
+.memo{flex:1;margin-top:8px;border:1.5px dashed var(--line);border-radius:10px;padding:4px 10px;min-height:16mm;
+  background:repeating-linear-gradient(#fff 0 9.5mm,#e3ddd3 9.5mm 9.8mm);background-position:0 7mm}
+.memo span{font-size:12px;color:var(--sub);font-weight:700;background:#fff;padding-right:6px}
+rt{font-size:9px;color:var(--sub);font-weight:500}
+/* 裏 */
+.cols{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0 7mm;min-height:0}
+.col{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.col h4 small{font-weight:500;font-size:11px;margin-left:6px}
+.terms{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.45}
+.terms td{border-bottom:1px solid var(--line);padding:3.5px 4px;vertical-align:middle}
+.terms td.t{color:var(--red);font-weight:900;font-size:14.5px;white-space:nowrap;width:1%;padding-right:8px}
+.terms td.t rt{color:var(--red);font-size:8.5px}
+.quiz{counter-reset:q;padding:0;margin:0;list-style:none}
+.quiz li{margin:0 0 12px;break-inside:avoid;position:relative;padding-right:15mm}
+.quiz .qq{font-weight:700;white-space:pre-line;font-size:14.5px;line-height:1.55}
+.quiz .qq::before{counter-increment:q;content:"問" counter(q) "　";color:var(--red);font-weight:900}
+.quiz .tag{font-size:10.5px;background:var(--goldbg);color:var(--gold);border-radius:4px;padding:0 5px;margin-right:4px}
+.quiz .ch{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;padding-left:1.2em;font-size:14px;line-height:1.65}
+.quiz .ch.long{grid-template-columns:1fr}
+.quiz .box{position:absolute;right:0;top:2px;width:12mm;height:12mm;border:1.5px solid var(--ink);border-radius:6px}
+.why{margin-top:7px;border:2px solid var(--green);border-radius:10px;padding:5px 12px 4px}
+.why .q{font-weight:900;font-size:14.5px}
+.why .q b{display:inline-block;background:var(--green);color:#fff;border-radius:6px;padding:0 8px;font-size:12.5px;margin-right:6px}
+.why .lines{height:27mm;background:repeating-linear-gradient(#fff 0 8.5mm,#bcb4a8 8.5mm 8.8mm)}
+/* 解答ページ */
+.ansu{border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;margin-bottom:8px;font-size:13.5px;line-height:1.8}
+.ansu h3{margin:0 0 2px;font-size:16px;color:var(--red)}
+.ansu b{color:var(--red)}
+.ansu span{display:inline-block}
+.ansu h5{margin:4px 0 0;font-size:13px}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .bar{display:none}
+  .page{box-shadow:none;margin:0;break-after:page}
+  .page:last-child{break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>A4表裏テキスト</h1>
+  <div class="grp" id="units"></div>
+  <div class="grp"><label><input type="checkbox" id="showAns" checked>解答ページ</label></div>
+  <div class="grp"><button onclick="print()">印刷する</button><a href="index.html">サイトへもどる</a></div>
+</div>
+<div id="out"></div>
+<script>
+/*__DATA__*/
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const strip=s=>s.replace(/\{([^:{}]+):[^{}]+\}/g,"$1").replace(/\*\*/g,"");
+const ruby=s=>s.replace(/\{([^:{}]+):([^{}]+)\}/g,"<ruby>$1<rt>$2</rt></ruby>");
+const CIRC="①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㊱㊲㊳㊴㊵";
+function seeded(a,seed){a=a.slice();let x=seed;for(let i=a.length-1;i>0;i--){x=(x*9301+49297)%233280;const j=Math.floor(x/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const keyOf=x=>{const p=x.split("=");return p[1]||strip(p[0])};
+const termsIn=s=>(String(s).match(/\[\[(.+?)\]\]/g)||[]).map(m=>keyOf(m.slice(2,-2)));
+
+/* 表：年表の [[語句]] を番号つきの空らんにする */
+function blankify(s,blanks){
+  s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+  s=s.replace(/\[\[(.+?)\]\]/g,(m,x)=>{const word=strip(x.split("=")[0]);let i=blanks.indexOf(word);if(i<0){blanks.push(word);i=blanks.length-1}
+    const w=Math.max(5,Math.min(11,word.length*1.25+2));return `<span class="blank" style="width:${w}em"><b>${CIRC[i]||"("+(i+1)+")"}</b></span>`});
+  s=s.replace(/\(\((.+?)\)\)/g,(m,x)=>x.split("=")[0]);
+  return ruby(s);
+}
+/* ミニテスト5問：基本4問（全体から均等に）＋入試形式1問 */
+function pickQuiz(u){
+  const qs=u.quiz.map((q,i)=>({...q,i}));
+  const basic=qs.filter(q=>q.t!=="n"), nyu=qs.filter(q=>q.t==="n");
+  const n=nyu.length?4:5, out=[];
+  for(let k=0;k<n&&k<basic.length;k++)out.push(basic[Math.floor((k+.5)*basic.length/n)]);
+  if(nyu.length)out.push(nyu.find(q=>!q.q.includes("\n"))||nyu[0]);
+  return out;
+}
+/* 裏の赤シート語句：年表の語句 → 本文の語句 の順（入りきる数だけ） */
+function pickTerms(u){
+  const seen=new Set(),out=[];
+  const add=k=>{if(!seen.has(k)&&TERMS[k]){seen.add(k);out.push(k)}};
+  u.timeline.forEach(e=>termsIn(e.t).forEach(add));
+  u.flow.forEach(s=>s.p.forEach(p=>termsIn(p).forEach(add)));
+  return out;
+}
+const firstSentence=d=>{const m=d.match(/^.+?。/);return m?m[0]:d};
+
+function front(u,blanks){
+  const goal=firstSentence(u.catch);
+  return `<section class="page"><div class="side">表</div>
+  <div class="head"><h2><small>単元${u.no}　${esc(u.era)}</small>${esc(u.title)}</h2><div class="name">　　月　　日<br>名前（　　　　　　　　　）</div></div>
+  <div class="goal"><b>この単元のゴール</b>${esc(goal)}</div>
+  <div class="steps">${u.flowSteps.map(s=>`<span>${esc(s)}</span>`).join("<i>▶</i>")}</div>
+  <h4>年表の流れを書きこもう</h4>
+  <div class="flow">${u.timeline.map((e,i)=>`${i?`<div class="row"><div></div><div class="arrow">▼</div></div>`:""}<div class="row"><div class="yr"${e.y.length>8?' style="font-size:12.5px"':""}>${esc(e.y)}${e.who?`<small>${esc(e.who)}</small>`:""}</div><div class="ev">${blankify(e.t,blanks)}</div></div>`).join("")}</div>
+  <div class="memo"><span>先生の説明メモ</span></div>
+  </section>`;
+}
+function back(u,qs,ans){
+  const terms=pickTerms(u);
+  return `<section class="page"><div class="side">裏</div>
+  <div class="head"><h2><small>単元${u.no}</small>${esc(u.title)}　<span style="font-size:17px">覚える・たしかめる</span></h2><div class="name">名前（　　　　　　　　　）</div></div>
+  <div class="cols">
+   <div class="col"><h4>赤シートで覚えよう<small>赤い字をかくして言えるかな</small></h4>
+    <table class="terms"><tbody>${terms.map(k=>{const T=TERMS[k];const d=firstSentence(T.d).split(k).join("〇〇");
+      return `<tr><td class="t"><ruby>${esc(k)}<rt>${esc(T.r||"")}</rt></ruby></td><td>${esc(d)}</td></tr>`}).join("")}</tbody></table></div>
+   <div class="col"><h4>ミニテスト<small>答えを□に書こう</small></h4>
+    <ol class="quiz">${qs.map(q=>{
+      const ch=q.fixed?q.c.slice():seeded(q.c,u.no*100+q.i+7);const A=q.a!=null?q.c[q.a]:q.c[0];
+      ans.push("アイウエ"[ch.indexOf(A)]);
+      const long=ch.some(c=>c.length>8);
+      return `<li><div class="qq">${q.t==="n"?`<span class="tag">入試形式</span>`:""}${esc(q.q)}</div><div class="ch ${long?"long":""}">${ch.map((c,i)=>`<span>${"アイウエ"[i]}　${esc(c)}</span>`).join("")}</div><div class="box"></div></li>`}).join("")}</ol></div>
+  </div>
+  <div class="why"><div class="q"><b>ひとこと理由</b>${esc(u.why?u.why.q:"この単元でいちばん大事だと思ったことは何？ 理由もつけて書こう。")}</div><div class="lines"></div></div>
+  </section>`;
+}
+/* 裏の語句表を、ページに入りきる数までへらす */
+function fit(){
+  document.querySelectorAll(".col").forEach(c=>{const rows=c.querySelectorAll(".terms tr");let n=rows.length;
+    while(n>0&&c.scrollHeight>c.clientHeight+1){rows[--n].remove()}});
+}
+const sel=new Set();
+$("#units").innerHTML=UNITS.map(u=>`<label><input type="checkbox" data-u="${u.id}">単元${u.no}</label>`).join("");
+function render(){
+  const us=UNITS.filter(u=>sel.has(u.id)),answers=[];
+  let h=us.map(u=>{const blanks=[],ans=[];const qs=pickQuiz(u);const p=front(u,blanks)+back(u,qs,ans);answers.push({u,blanks,ans});return p}).join("");
+  if($("#showAns").checked&&answers.length){
+    h+=`<section class="page"><div class="head"><h2><small>講師用</small>解答</h2></div>${answers.map(({u,blanks,ans})=>`<div class="ansu"><h3>単元${u.no}　${esc(u.title)}</h3>
+      <h5>表：年表の流れ</h5>${blanks.map((w,i)=>`<span style="white-space:nowrap">${CIRC[i]||"("+(i+1)+")"} <b>${esc(w)}</b></span>`).join("　")}
+      <h5>裏：ミニテスト</h5>${ans.map((a,i)=>`問${i+1} <b>${a}</b>`).join("　")}
+      <h5>裏：ひとこと理由（例）</h5>${esc(u.why?u.why.a:"（自由に書かせる）")}</div>`).join("")}</section>`;
+  }
+  $("#out").innerHTML=h;
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(fit);
+}
+document.addEventListener("change",e=>{const d=e.target.dataset;if(d.u){e.target.checked?sel.add(d.u):sel.delete(d.u)}render()});
+const q=new URLSearchParams(location.search);
+(q.get("u")||"2,3,4").split(",").forEach(n=>{const u=UNITS.find(x=>x.no==n);if(u)sel.add(u.id)});
+document.querySelectorAll("[data-u]").forEach(c=>c.checked=sel.has(c.dataset.u));
+render();
+}
+</script>
+</body>
+</html>

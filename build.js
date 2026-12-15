@@ -6,6 +6,8 @@ const au=fs.existsSync(__dirname+"/audio/manifest.json")?"const AUDIO="+JSON.str
 fs.writeFileSync(__dirname+"/index.html",a.replace('/*__DATA__*/',()=>im+"\n"+au+d));
 const tx=fs.readFileSync(__dirname+"/text-src.html","utf8");
 fs.writeFileSync(__dirname+"/text.html",tx.replace('/*__DATA__*/',()=>d));
+const sh=fs.readFileSync(__dirname+"/sheet-src.html","utf8");
+fs.writeFileSync(__dirname+"/sheet.html",sh.replace('/*__DATA__*/',()=>d));
 eval(d.replace(/^const /gm,'var ')+';global.T=TERMS;global.U=UNITS');
 const strip=s=>s.replace(/\{([^:{}]+):[^{}]+\}/g,"$1");
 const miss=new Set();
