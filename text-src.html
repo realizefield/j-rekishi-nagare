@@ -55,6 +55,7 @@ th{background:var(--redbg);color:var(--red)}
 .quiz .ch.long{grid-template-columns:1fr}
 .ansbox{border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.8;margin-top:10px}
 .ansbox b{color:var(--red)}
+.anstitle{font-size:20px;color:var(--red);margin:0 0 10px;text-align:center}.ansunit{break-inside:avoid;border-bottom:1px solid var(--line);padding:6px 0 8px;font-size:12.5px;line-height:1.8}.ansunit h3{font-size:14px;margin:4px 0}.ansunit h5{margin:2px 0 0;font-size:12px;color:var(--sub)}.ansunit p{margin:0}.ansunit b{color:var(--red)}
 .ansbox h5{margin:0 0 2px;font-size:13px}
 .cover{text-align:center;padding-top:40mm}
 .cover h1{font-size:40px;margin:0;color:var(--red);font-weight:900;line-height:1.3}
@@ -80,9 +81,10 @@ th{background:var(--redbg);color:var(--red)}
   <h1>テキスト（印刷用）</h1>
   <div class="grp" id="units"></div>
   <div class="grp">
-    <label><input type="radio" name="mode" value="red" checked>赤字版（赤シート用）</label>
-    <label><input type="radio" name="mode" value="blank">書きこみ版（穴うめ）</label>
-    <label><input type="checkbox" id="showAns" checked>解答をつける</label>
+    <label><input type="radio" name="mode" value="red">赤字版</label>
+    <label><input type="radio" name="mode" value="blank" checked>書きこみ版（穴うめ）</label>
+    <label><input type="radio" name="mode" value="ans">解答編（別冊）</label>
+    <label><input type="checkbox" id="showAns">解答をつける</label>
   </div>
   <div class="grp"><button onclick="print()">印刷する</button><a href="index.html">サイトへもどる</a></div>
 </div>
@@ -97,7 +99,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const strip=s=>s.replace(/\{([^:{}]+):[^{}]+\}/g,"$1").replace(/\*\*/g,"");
 const ruby=s=>s.replace(/\{([^:{}]+):([^{}]+)\}/g,"<ruby>$1<rt>$2</rt></ruby>");
 const CIRC="①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㊱㊲㊳㊴㊵㊶㊷㊸㊹㊺㊻㊼㊽㊾㊿";
-let blanks=[], mode="red";
+let blanks=[], mode="red", lastAns="", ansOnly=false;
 function fmt(s){
   s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
   s=s.replace(/\[\[(.+?)\]\]/g,(m,x)=>{const t=x.split("=")[0];
@@ -126,16 +128,17 @@ function unitPage(u){
     ans.push("アイウエ"[ch.indexOf(A)]);
     const long=ch.some(c=>c.length>12);
     return `<li><div class="qq">${q.t==="n"?`<span class="tag">入試形式</span>`:""}${esc(q.q)}</div><div class="ch ${long?"long":""}">${ch.map((c,i)=>`<span>${"アイウエ"[i]}　${esc(c)}</span>`).join("")}</div></li>`}).join("")}</ol>`;
-  if($("#showAns").checked){
+  lastAns=`<div class="ansunit"><h3>単元${u.no}　${esc(u.title)}</h3>${blanks.length?`<h5>書きこみ版の穴うめ</h5><p>${blanks.map((w,i)=>`${CIRC[i]||"("+(i+1)+")"} <b>${esc(w)}</b>`).join("　")}</p>`:""}<h5>確認テスト</h5><p>${ans.map((a,i)=>`問${i+1} <b>${a}</b>`).join("　")}</p></div>`;
+  if($("#showAns").checked&&!ansOnly){
     h+=`<div class="ansbox">${mode==="blank"&&blanks.length?`<h5>穴うめの答え</h5>${blanks.map((w,i)=>`${CIRC[i]||"("+(i+1)+")"} <b>${esc(w)}</b>`).join("　")}<br>`:""}<h5>確認テストの答え</h5>${ans.map((a,i)=>`問${i+1} <b>${a}</b>`).join("　")}</div>`;
   }
   return h+`</section>`;
 }
 function cover(){
-  return `<section class="page cover"><p>江原予備校</p><h1>中学歴史<br>流れでわかる歴史</h1><p>流れをつかんで、赤シートで覚える</p>
+  return `<section class="page cover"><p>江原予備校</p><h1>中学歴史<br>流れでわかる歴史</h1><p>流れをつかんで、書きこんで覚える</p>
    <ol>${UNITS.map(u=>`<li value="${u.no}">${esc(u.title)}</li>`).join("")}</ol>
    <div class="howuse"><p><b>このテキストの使い方</b></p>
-      <p>① 本文を読もう。赤い字が大切な言葉です。赤シートで隠して言えるか練習しよう（書きこみ版は、空らんに書きこもう）。</p>
+      <p>① 本文を読みながら、空らん（①②…）に大切な言葉を書きこもう。答えは解答編でたしかめよう。</p>
    <p>②「つながりポイント」で、前と後ろの時代とのつながりを確認しよう。</p>
    <p>③ 最後に確認テスト。まちがえたところは本文にもどって読み直そう。</p>
    <p>サイト版では、わからない言葉をタップすると説明が出ます。</p></div></section>`;
@@ -144,11 +147,14 @@ const sel=new Set(UNITS.map(u=>u.id));
 $("#units").innerHTML=`<label><input type="checkbox" id="cov" checked>表紙</label>`+UNITS.map(u=>`<label><input type="checkbox" data-u="${u.id}" checked>単元${u.no}</label>`).join("");
 function render(){
   mode=document.querySelector("input[name=mode]:checked").value;
+  if(mode==="ans"){ansOnly=true;mode="blank";
+    $("#out").innerHTML=`<section class="page anspage"><h2 class="anstitle">中学歴史 流れでわかる歴史　解答編</h2>`+UNITS.filter(u=>sel.has(u.id)).map(u=>{unitPage(u);return lastAns}).join("")+`</section>`;ansOnly=false;return}
   $("#out").innerHTML=($("#cov").checked?cover():"")+UNITS.filter(u=>sel.has(u.id)).map(unitPage).join("");
 }
 document.addEventListener("change",e=>{const d=e.target.dataset;if(d.u){e.target.checked?sel.add(d.u):sel.delete(d.u)}render()});
 const q=new URLSearchParams(location.search);
-if(q.get("mode")==="blank")document.querySelector("input[value=blank]").checked=true;
+if(["red","blank","ans"].includes(q.get("mode")))document.querySelector(`input[value=${q.get("mode")}]`).checked=true;
+if(q.get("ans")==="0")$("#showAns").checked=false;
 if(q.get("u")){sel.clear();q.get("u").split(",").forEach(n=>{const u=UNITS.find(x=>x.no==n);if(u)sel.add(u.id)});document.querySelectorAll("[data-u]").forEach(c=>c.checked=sel.has(c.dataset.u))}
 render();
 }
