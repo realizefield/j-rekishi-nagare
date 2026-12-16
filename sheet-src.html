@@ -17,7 +17,7 @@ body{margin:0;background:#e9e4dc;color:var(--ink);font:15px/1.7 "Zen Maru Gothic
 .bar .grp{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 /* A4 1ページ（余白10mm） */
 .page{background:#fff;width:210mm;height:297mm;margin:16px auto;padding:10mm 11mm;box-shadow:0 2px 12px rgba(0,0,0,.1);display:flex;flex-direction:column;overflow:hidden;position:relative}
-.side{position:absolute;top:4mm;right:11mm;font-size:10px;color:var(--sub);font-weight:700}
+.side{position:absolute;top:4mm;right:11mm;font-size:11px;color:var(--sub);font-weight:700}
 .head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid var(--red);padding-bottom:4px;margin-bottom:8px;gap:10px}
 .head h2{margin:0;font-size:25px;line-height:1.25;font-weight:900}
 .head h2 small{display:block;font-size:13px;color:var(--red)}
@@ -80,6 +80,22 @@ rt{font-size:9px;color:var(--sub);font-weight:500}
 .why .q{font-weight:900;font-size:14.5px}
 .why .q b{display:inline-block;background:var(--green);color:#fff;border-radius:6px;padding:0 8px;font-size:12.5px;margin-right:6px}
 .why .lines{height:22mm;background:repeating-linear-gradient(#fff 0 8.5mm,#bcb4a8 8.5mm 8.8mm)}
+.cover{justify-content:center;align-items:center;text-align:center}
+.cover .school{font-size:20px;font-weight:700;color:var(--sub);letter-spacing:.2em}
+.cover .sub{font-size:24px;font-weight:900;margin-top:18mm}
+.cover h1{font-size:60px;line-height:1.25;margin:4mm 0 0;color:var(--red);font-weight:900;letter-spacing:.05em}
+.cover .band{margin-top:10mm;border-top:4px solid var(--red);border-bottom:4px solid var(--red);padding:4mm 14mm;font-size:20px;font-weight:700}
+.cover .eras{margin-top:14mm;display:flex;gap:6px;justify-content:center;font-size:17px;font-weight:900}
+.cover .eras span{border:2px solid var(--red);color:var(--red);border-radius:8px;padding:2px 14px}
+.cover .nm{margin-top:34mm;font-size:18px;border-bottom:2px solid var(--ink);padding:0 4mm 2mm;min-width:120mm;text-align:left}
+.toc h3{margin:2mm 0 2mm;font-size:18px;border-left:6px solid var(--red);padding-left:8px}
+.howto{border:2px solid var(--line);border-radius:10px;padding:5px 14px;font-size:14px;line-height:1.75;margin-bottom:5mm}
+.howto ol{margin:0;padding-left:1.5em}
+.tocl{width:100%;border-collapse:collapse;font-size:13px;line-height:1.6}
+.tocl td{border-bottom:1px solid var(--line);padding:1.5px 6px}
+.tocl td.era{color:#fff;background:var(--red);font-weight:900;text-align:center;width:14mm;border-bottom:2px solid #fff}
+.tocl td.no{font-weight:900;color:var(--red);width:16mm;white-space:nowrap}
+.tocl td.pg{text-align:right;width:14mm;color:var(--sub)}
 /* 解答ページ */
 .ansu{border:1.5px solid var(--line);border-radius:10px;padding:5px 12px;margin-bottom:6px;font-size:12.5px;line-height:1.65}
 .ansu h3{margin:0 0 2px;font-size:16px;color:var(--red)}
@@ -100,7 +116,7 @@ rt{font-size:9px;color:var(--sub);font-weight:500}
 <div class="bar">
   <h1>A4表裏テキスト</h1>
   <div class="grp" id="units"></div>
-  <div class="grp"><label><input type="checkbox" id="showAns">解答ページ（講師用）</label></div>
+  <div class="grp"><label><input type="checkbox" id="cov">表紙・目次</label><label><input type="checkbox" id="showAns">解答ページ（講師用）</label></div>
   <div class="grp"><button onclick="print()">印刷する</button><a href="index.html">サイトへもどる</a></div>
 </div>
 <div id="out"></div>
@@ -152,7 +168,7 @@ function front(u,blanks){
   const rows=u.timeline.map(e=>{const st=blanks.length;const ev=blankify(e.t,blanks);
     const hs=blanks.slice(st).map((w,j)=>`<div><b>${CIRC[st+j]}</b>${esc(hint(w))}</div>`).join("");
     return `<tr><td class="y"${e.y.length>6?' style="font-size:12.5px"':""}>${esc(e.y)}${e.who?`<small>${esc(e.who)}</small>`:""}</td><td class="e">${ev}</td><td class="h">${hs}</td></tr>`}).join("");
-  return `<section class="page front"><div class="side">表</div>
+  return `<section class="page front"><div class="side">表　p.${3+(u.no-1)*2}</div>
   <div class="head"><h2><small>単元${u.no}　${esc(u.era)}</small>${esc(u.title)}</h2><div class="name">　　月　　日<br>名前（　　　　　　　　　）</div></div>
   <div class="goal"><b>この単元のゴール</b>${esc(goal)}</div>
   <h4>年表 ― 語群から選んで書きこもう</h4>
@@ -163,7 +179,7 @@ function front(u,blanks){
 }
 function back(u,qs,ans){
   const terms=pickTerms(u);
-  return `<section class="page back" data-u="${u.id}"><div class="side">裏</div>
+  return `<section class="page back" data-u="${u.id}"><div class="side">裏　p.${4+(u.no-1)*2}</div>
   <div class="head"><h2><small>単元${u.no}</small>${esc(u.title)}　<span style="font-size:17px">覚える・たしかめる</span></h2><div class="name">名前（　　　　　　　　　）</div></div>
   <div class="cols">
    <div class="col"><h4>ことばを書いて覚えよう<small>□に書こう</small></h4>
@@ -192,6 +208,22 @@ function fit(){
 }
 const sel=new Set();
 $("#units").innerHTML=UNITS.map(u=>`<label><input type="checkbox" data-u="${u.id}">単元${u.no}</label>`).join("");
+const ERAS=[["古代",1,6],["中世",7,11],["近世",12,16],["近代",17,26],["現代",27,29]];
+function coverPages(){
+  let h=`<section class="page cover"><div class="school">江原予備校</div>
+   <div class="sub">中学歴史</div><h1>流れでわかる歴史</h1>
+   <div class="band">年表と語群で流れをつかみ、書いて覚える</div>
+   <div class="eras">${ERAS.map(e=>`<span>${e[0]}</span>`).join("")}</div>
+   <div class="nm">名前</div></section>`;
+  h+=`<section class="page toc"><h3>このテキストの使い方</h3><div class="howto"><ol>
+   <li>先生の説明を聞きながら、サイト「流れでわかる歴史」で単元の流れを見よう。</li>
+   <li><b>表</b>：年表の空らん①②…に、<b>語群</b>から選んだことばを書こう。右の<b>ヒント</b>とサイトを見ながらでOK。</li>
+   <li><b>裏</b>：説明を読んで、合うことばを□に書こう。つぎにミニテスト5問。</li>
+   <li>最後に「ひとこと理由」を自分のことばで書こう。</li>
+   <li>答えは、ページのいちばん下に<b>さかさま</b>に書いてあります。紙を回して答え合わせ！</li></ol></div>
+   <h3>目次</h3><table class="tocl"><tbody>${ERAS.map(([n,a,b])=>UNITS.filter(u=>u.no>=a&&u.no<=b).map((u,i,arr)=>`<tr>${i?"":`<td class="era" rowspan="${arr.length}">${n}</td>`}<td class="no">単元${u.no}</td><td>${esc(u.title)}</td><td class="pg">${3+(u.no-1)*2}</td></tr>`).join("")).join("")}</tbody></table></section>`;
+  return h;
+}
 function render(){
   const us=UNITS.filter(u=>sel.has(u.id)),answers=[];
   let h=us.map(u=>{const blanks=[],ans=[];const qs=pickQuiz(u);const p=front(u,blanks)+back(u,qs,ans);answers.push({u,blanks,ans});return p}).join("");
@@ -202,11 +234,13 @@ function render(){
       <h5>裏：ミニテスト</h5>${ans.map((a,i)=>`問${i+1} <b>${a}</b>`).join("　")}
       <h5>裏：ひとこと理由（例）</h5>${esc(u.why?u.why.a:"（自由に書かせる）")}</div>`).join("")}</section>`;
   }
+  if($("#cov").checked)h=coverPages()+h;
   $("#out").innerHTML=h;
   (document.fonts?document.fonts.ready:Promise.resolve()).then(fit);
 }
 document.addEventListener("change",e=>{const d=e.target.dataset;if(d.u){e.target.checked?sel.add(d.u):sel.delete(d.u)}render()});
 const q=new URLSearchParams(location.search);
+if(q.get("cover"))$("#cov").checked=true;
 (q.get("u")||"2,3,4").split(",").forEach(n=>{const u=UNITS.find(x=>x.no==n);if(u)sel.add(u.id)});
 document.querySelectorAll("[data-u]").forEach(c=>c.checked=sel.has(c.dataset.u));
 render();
