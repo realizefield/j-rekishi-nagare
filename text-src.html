@@ -65,7 +65,7 @@ th{background:var(--redbg);color:var(--red)}
 .cover ol{display:inline-block;text-align:left;font-size:13.5px;margin-top:8mm;columns:2;column-gap:8mm}
 .howuse{text-align:left;max-width:140mm;margin:8mm auto 0;font-size:13.5px;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px}
 .howuse p{text-indent:0}
-/* 中綴じ用（A4で出してコピー機でB5の冊子に）。余白は #pagesize で広げ、文字も少し小さくする */
+/* 中綴じ用（A4で出してコピー機でB5の冊子に）。余白を広げ、文字も少し小さくする */
 body.book .page{max-width:182mm;padding:12mm}
 body.book #out{zoom:.9}
 #bookinfo{flex-basis:100%;font-size:13px;line-height:1.6;font-weight:700}
@@ -73,8 +73,13 @@ body:not(.book) #bookinfo{display:none}
 @media print{
   body{background:#fff}
   .bar{display:none}
-  .cover{padding-top:10mm!important}
-  .page,body.book .page{box-shadow:none;margin:0;padding:0;max-width:none;break-after:page}
+  /* 余白は @page でなく .page の内側にとる。@page の余白は、印刷画面で余白「なし」を選ぶと消えてしまうため。
+     box-decoration-break:clone で、ページが分かれても毎ページ同じ余白がつく */
+  .page,body.book .page{box-shadow:none;margin:0;padding:12mm;max-width:none;break-after:page;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  /* 中綴じ用は、A4の中央のB5（182×257mm）からさらに12mm内側に本文がおさまる余白（上下32mm・左右26mm）。
+     コピー機が縮小しても、縮小せずに中央を切り取っても、文字が欠けない。#out の zoom の分を割りもどす */
+  body.book .page{padding:calc(32mm/.9) calc(26mm/.9)}
+  .cover>p:first-child{margin-top:10mm}
   .page:last-child{break-after:auto}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   h3,.point,.exam,.talk,table{break-inside:avoid}
@@ -84,7 +89,7 @@ body:not(.book) #bookinfo{display:none}
 }
 @media(max-width:600px){.page{padding:16px}.quiz .ch{grid-template-columns:1fr}}
 </style>
-<style id="pagesize">@page{size:A4;margin:12mm}</style>
+<style>@page{size:A4;margin:0}</style>
 </head>
 <body>
 <div class="bar">
@@ -102,7 +107,7 @@ body:not(.book) #bookinfo{display:none}
     <label><input type="radio" name="paper" value="book">中綴じ用（A4→B5）</label>
   </div>
   <div class="grp"><button onclick="print()">印刷する</button><a href="index.html">サイトへもどる</a></div>
-  <div id="bookinfo">中綴じ用：まわりの余白を広くしてあります。印刷画面では、用紙A4・余白「デフォルト」・倍率100%のまま、コピー機の中綴じ（小冊子）でB5に仕上げてください。</div>
+  <div id="bookinfo">中綴じ用：まわりの余白を広くしてあります（印刷画面の余白は「なし」でも「デフォルト」でも同じです）。用紙A4・倍率100%で印刷し、コピー機の中綴じ（小冊子）でB5に仕上げてください。</div>
 </div>
 <div id="out"></div>
 <script>
@@ -173,13 +178,7 @@ $("#pick").addEventListener("click",e=>{
   if(!era)$("#cov").checked=p==="all"; /* 時代ボタンでは表紙のチェックは変えない */
   syncChecks();render();
 });
-/* 中綴じ用の余白は、A4の中央のB5（182×257mm）からさらに12mm内側に本文がおさまる大きさ。
-   コピー機が縮小しても、縮小せずに中央を切り取っても、文字が欠けない */
-function setPaper(){
-  const book=$("input[name=paper]:checked").value==="book";
-  document.body.classList.toggle("book",book);
-  $("#pagesize").textContent=`@page{size:A4;margin:${book?"32mm 26mm":"12mm"}}`;
-}
+function setPaper(){document.body.classList.toggle("book",$("input[name=paper]:checked").value==="book")}
 function render(){
   setPaper();
   mode=document.querySelector("input[name=mode]:checked").value;
