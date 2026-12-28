@@ -14,6 +14,8 @@ body{margin:0;background:#f3efe8;color:var(--ink);font:15px/1.95 "Zen Maru Gothi
 .bar h1{font-size:18px;margin:0;font-weight:900}
 .bar label{font-size:14px;font-weight:700;display:inline-flex;gap:4px;align-items:center;cursor:pointer}
 .bar button,.bar a{font:inherit;font-weight:900;border:0;border-radius:999px;padding:6px 16px;background:#fff;color:var(--red);cursor:pointer;text-decoration:none;font-size:14px}
+.bar .pick button{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.75);padding:3px 14px}
+.bar .pick button:hover{background:#fff;color:var(--red)}
 .bar .grp{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .page{background:#fff;max-width:210mm;margin:16px auto;padding:14mm 14mm 16mm;box-shadow:0 2px 12px rgba(0,0,0,.08)}
 .uhead{border-bottom:4px solid var(--red);padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
@@ -79,6 +81,7 @@ th{background:var(--redbg);color:var(--red)}
 <body>
 <div class="bar">
   <h1>テキスト（印刷用）</h1>
+  <div class="grp pick" id="pick" role="group" aria-label="単元をまとめて選ぶ"></div>
   <div class="grp" id="units"></div>
   <div class="grp">
     <label><input type="radio" name="mode" value="red">赤字版</label>
@@ -145,6 +148,18 @@ function cover(){
 }
 const sel=new Set(UNITS.map(u=>u.id));
 $("#units").innerHTML=`<label><input type="checkbox" id="cov" checked>表紙</label>`+UNITS.map(u=>`<label><input type="checkbox" data-u="${u.id}" checked>単元${u.no}</label>`).join("");
+/* まとめて選ぶボタン。時代の区切りは app.html の時代タブと同じ */
+const ERAS=[["古代",1,6],["中世",7,11],["近世",12,16],["近代",17,26],["現代",27,29]];
+$("#pick").innerHTML=`<button type="button" data-pick="none">全部外す</button><button type="button" data-pick="all">全部つける</button>`+ERAS.map(([n],i)=>`<button type="button" data-pick="${i}">${n}</button>`).join("");
+function syncChecks(){document.querySelectorAll("[data-u]").forEach(c=>c.checked=sel.has(c.dataset.u))}
+$("#pick").addEventListener("click",e=>{
+  const b=e.target.closest("[data-pick]");if(!b)return;
+  const p=b.dataset.pick,era=ERAS[p];
+  sel.clear();
+  UNITS.forEach(u=>{if(p==="all"||(era&&u.no>=era[1]&&u.no<=era[2]))sel.add(u.id)});
+  if(!era)$("#cov").checked=p==="all"; /* 時代ボタンでは表紙のチェックは変えない */
+  syncChecks();render();
+});
 function render(){
   mode=document.querySelector("input[name=mode]:checked").value;
   if(mode==="ans"){ansOnly=true;mode="blank";
@@ -155,7 +170,7 @@ document.addEventListener("change",e=>{const d=e.target.dataset;if(d.u){e.target
 const q=new URLSearchParams(location.search);
 if(["red","blank","ans"].includes(q.get("mode")))document.querySelector(`input[value=${q.get("mode")}]`).checked=true;
 if(q.get("ans")==="0")$("#showAns").checked=false;
-if(q.get("u")){sel.clear();q.get("u").split(",").forEach(n=>{const u=UNITS.find(x=>x.no==n);if(u)sel.add(u.id)});document.querySelectorAll("[data-u]").forEach(c=>c.checked=sel.has(c.dataset.u))}
+if(q.get("u")){sel.clear();q.get("u").split(",").forEach(n=>{const u=UNITS.find(x=>x.no==n);if(u)sel.add(u.id)});syncChecks()}
 render();
 }
 </script>
